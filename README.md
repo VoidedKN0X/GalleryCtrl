@@ -37,7 +37,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Back up and restore settings** to a file you pick (no PIN, keys, vault or photos in it; a restore never weakens privacy settings)
 - **App lock** with its own PIN and optional fingerprint unlock, and **Hide in screenshots** / **Hide in recent apps** (all off until you turn them on)
 - **English, Dutch, French and German**, following your phone's language (or the language you pick for GalleryCtrl in Android's per-app language setting)
-- **Ctrl / Signal look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, high contrast, one violet accent, Space Grotesk and JetBrains Mono; landscape, tablet and foldable layouts
+- **Ctrl / Pulse look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, high contrast, one violet accent, Instrument Sans and JetBrains Mono; landscape, tablet and foldable layouts
 
 ## Requirements
 
@@ -194,4 +194,4 @@ Native Android apps for self-hosted services and everyday tools, all with the sa
 
 GalleryCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-Fonts, bundled in the app (nothing is downloaded): [Space Grotesk](https://github.com/floriankarsten/space-grotesk) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the SIL Open Font License 1.1 ([FONT-LICENSE-SpaceGrotesk.txt](FONT-LICENSE-SpaceGrotesk.txt), [FONT-LICENSE-JetBrainsMono.txt](FONT-LICENSE-JetBrainsMono.txt)).
+Fonts, bundled in the app (nothing is downloaded): [Instrument Sans](https://github.com/Instrument/instrument-sans) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the SIL Open Font License 1.1 ([FONT-LICENSE-InstrumentSans.txt](FONT-LICENSE-InstrumentSans.txt), [FONT-LICENSE-JetBrainsMono.txt](FONT-LICENSE-JetBrainsMono.txt)).

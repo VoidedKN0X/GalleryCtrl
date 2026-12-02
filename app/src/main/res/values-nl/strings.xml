@@ -224,4 +224,7 @@
         <item quantity="one">%1$d item kon niet naar de kluis. Het staat nog in je bibliotheek.</item>
         <item quantity="other">%1$d items konden niet naar de kluis. Ze staan nog in je bibliotheek.</item>
     </plurals>
+    <string name="pulse_appearance">Weergave</string>
+    <string name="pulse_wallpaper">Kleur uit je achtergrond</string>
+    <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
 </resources>

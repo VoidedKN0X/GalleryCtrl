@@ -224,4 +224,7 @@
         <item quantity="one">%1$d élément n\'a pas pu être placé dans le coffre. Il est toujours dans votre bibliothèque.</item>
         <item quantity="other">%1$d éléments n\'ont pas pu être placés dans le coffre. Ils sont toujours dans votre bibliothèque.</item>
     </plurals>
+    <string name="pulse_appearance">Apparence</string>
+    <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
 </resources>

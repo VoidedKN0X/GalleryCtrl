@@ -224,4 +224,7 @@
         <item quantity="one">%1$d Element konnte nicht in den Tresor verschoben werden. Es ist noch in deiner Mediathek.</item>
         <item quantity="other">%1$d Elemente konnten nicht in den Tresor verschoben werden. Sie sind noch in deiner Mediathek.</item>
     </plurals>
+    <string name="pulse_appearance">Darstellung</string>
+    <string name="pulse_wallpaper">Farbe vom Hintergrundbild</string>
+    <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
 </resources>

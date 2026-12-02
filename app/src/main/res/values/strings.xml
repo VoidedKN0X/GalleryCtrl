@@ -224,4 +224,7 @@
         <item quantity="one">%1$d item couldn\'t be moved to the vault. It\'s still in your library.</item>
         <item quantity="other">%1$d items couldn\'t be moved to the vault. They\'re still in your library.</item>
     </plurals>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>

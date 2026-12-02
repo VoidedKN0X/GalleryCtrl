@@ -1,5 +1,6 @@
 package com.vknxworks.galleryctrl.ui.gallery
 
+import com.vknxworks.galleryctrl.ui.theme.pulseBackground
 import android.Manifest
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -103,7 +104,7 @@ fun ExternalViewer(uri: Uri, mime: String?, onClose: () -> Unit) {
         val state = opened
         when {
             state == null -> Unit
-            !state.first -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            !state.first -> Box(Modifier.fillMaxSize().pulseBackground()) {
                 MessageView(Icons.Outlined.BrokenImage, stringResource(R.string.external_unreadable), stringResource(R.string.external_unreadable_body), actionLabel = stringResource(R.string.close), onAction = onClose)
             }
             video -> {
@@ -159,7 +160,7 @@ fun PickerScreen(filter: MimeFilter, multiple: Boolean, onCancel: () -> Unit, on
             else -> if (multiple) R.string.pick_items else R.string.pick_item
         },
     )
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().pulseBackground().statusBarsPadding()) {
         if (!(full || partial)) {
             PickerTopBar(title, onCancel, null)
             MessageView(

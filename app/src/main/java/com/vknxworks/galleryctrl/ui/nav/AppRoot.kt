@@ -1,5 +1,6 @@
 package com.vknxworks.galleryctrl.ui.nav
 
+import com.vknxworks.galleryctrl.ui.theme.pulseBackground
 import com.vknxworks.galleryctrl.ui.theme.PulseStatusBar
 import com.vknxworks.galleryctrl.ui.theme.pulseGlow
 import com.vknxworks.galleryctrl.ui.theme.LocalCtrlColors
@@ -75,7 +76,7 @@ import com.vknxworks.galleryctrl.ui.theme.CtrlColors
 
 @Composable
 fun AppRoot() {
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         MainScaffold()
     }
     VaultDeletePrompt()
@@ -126,7 +127,7 @@ private fun MainScaffold() {
             if (maxWidth >= 600.dp) {
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))

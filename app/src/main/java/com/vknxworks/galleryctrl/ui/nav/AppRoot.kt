@@ -1,4 +1,5 @@
 package com.vknxworks.galleryctrl.ui.nav
+import com.vknxworks.galleryctrl.ui.theme.islandSource
 
 import com.vknxworks.galleryctrl.ui.theme.pulseBackground
 import com.vknxworks.galleryctrl.ui.theme.PulseStatusBar
@@ -185,7 +186,7 @@ private fun PhoneLayout(navController: NavHostController, showTabs: Boolean, sel
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = PhotosRoute) {
+    NavHost(navController, startDestination = PhotosRoute, modifier = Modifier.islandSource()) {
         composable<PhotosRoute> { PhotosScreen() }
         composable<AlbumsRoute> { AlbumsScreen() }
         composable<AlbumRoute> { AlbumScreen(it.toRoute<AlbumRoute>()) }

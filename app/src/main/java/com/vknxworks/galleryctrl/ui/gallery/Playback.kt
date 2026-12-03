@@ -18,6 +18,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -158,6 +161,8 @@ fun VideoBox(uri: Uri, active: Boolean, padding: PaddingValues = PaddingValues(0
     val context = LocalContext.current
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
     var speed by remember(uri) { mutableFloatStateOf(1f) }
+    // Width / height of the video as shown, so it's sized to fit instead of being squeezed into the space.
+    var videoRatio by remember(uri) { mutableFloatStateOf(0f) }
     var speedSheet by remember { mutableStateOf(false) }
     val frameMs by produceState(33, uri) { value = withContext(Dispatchers.IO) { frameMillis(context, uri) } }
     val view = remember { VideoView(context).apply { setMediaController(MediaController(context).also { it.setAnchorView(this) }) } }
@@ -176,6 +181,8 @@ fun VideoBox(uri: Uri, active: Boolean, padding: PaddingValues = PaddingValues(0
     DisposableEffect(uri) {
         view.setOnPreparedListener { mp ->
             player = mp
+            if (mp.videoWidth > 0 && mp.videoHeight > 0) videoRatio = mp.videoWidth.toFloat() / mp.videoHeight
+            mp.setOnVideoSizeChangedListener { _, w, h -> if (w > 0 && h > 0) videoRatio = w.toFloat() / h }
             if (speed != 1f) {
                 runCatching {
                     mp.playbackParams = mp.playbackParams.setSpeed(speed)
@@ -201,8 +208,16 @@ fun VideoBox(uri: Uri, active: Boolean, padding: PaddingValues = PaddingValues(0
     }
 
     Column(Modifier.fillMaxSize().padding(padding), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
-            AndroidView({ view }, Modifier.fillMaxWidth())
+        BoxWithConstraints(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
+            val ratio = videoRatio
+            // VideoView keeps the full width and squeezes the height when a tall video doesn't fit, so the
+            // box is sized to the video's own shape: full width for wide videos, full height for tall ones.
+            val fit = when {
+                ratio <= 0f -> Modifier.fillMaxWidth()
+                maxHeight.value > 0f && maxWidth / maxHeight > ratio -> Modifier.fillMaxHeight().aspectRatio(ratio, matchHeightConstraintsFirst = true)
+                else -> Modifier.fillMaxWidth().aspectRatio(ratio)
+            }
+            AndroidView({ view }, fit)
         }
         Row(
             Modifier.padding(top = 10.dp).clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.45f)).padding(6.dp),

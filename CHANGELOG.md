@@ -4,6 +4,15 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.11.3 (2026-12-03)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Fixed
+
+- **Videos are no longer squashed.** Tall videos (most phone videos) were stretched to the full width of the screen and then squeezed to fit the height, so people and things looked flattened. Videos now keep their own shape: wide videos fill the width, tall videos fill the height, with black bars where needed.
+- **The status bar stays black while you look at a photo or video.** The tinted, glowing strip of the main screens was drawn over the top of the viewer; the viewer now has a plain black status bar.
+
 ## v0.11.2 (2026-12-03)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

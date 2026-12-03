@@ -102,6 +102,8 @@ private fun MainScaffold() {
     val backStack by navController.currentBackStackEntryAsState()
     val dest = backStack?.destination
     val selectedIndex = topDestinations.indexOfFirst { top -> dest?.hierarchy?.any { it.hasRoute(top.route::class) } == true }
+    // The photo and video viewer keeps a black status bar: no tinted strip over the picture.
+    val inViewer = dest?.hasRoute(ViewerRoute::class) == true
 
     fun selectTab(i: Int) {
         navController.navigate(topDestinations[i].route) {
@@ -155,7 +157,7 @@ private fun MainScaffold() {
             } else {
                 PhoneLayout(navController, showTabs = selectedIndex >= 0, selectedIndex = selectedIndex, onSelect = ::selectTab)
             }
-            PulseStatusBar(LocalCtrlColors.current.isDark)
+            if (!inViewer) PulseStatusBar(LocalCtrlColors.current.isDark)
         }
     }
 }

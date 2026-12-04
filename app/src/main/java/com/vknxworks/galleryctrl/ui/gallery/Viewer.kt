@@ -1,4 +1,6 @@
 package com.vknxworks.galleryctrl.ui.gallery
+import com.vknxworks.galleryctrl.ui.theme.EggKind
+import com.vknxworks.galleryctrl.ui.theme.rememberEgg
 
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -246,7 +248,15 @@ fun ZoomableImage(uri: Uri, onTap: () -> Unit, onHdr: (Boolean) -> Unit = {}, mi
     val animation by produceState<android.graphics.drawable.AnimatedImageDrawable?>(null, uri, mime) {
         value = if (mightAnimate(mime)) withContext(Dispatchers.IO) { decodeAnimation(context, uri, target) } else null
     }
+    // Easter egg: keep pinching out past the closest zoom.
+    val egg = rememberEgg()
+    val enhance = stringResource(R.string.egg_enhance)
+    var pushed by remember { mutableFloatStateOf(1f) }
     val state = rememberTransformableState { zoom, pan, _ ->
+        if (scale >= 8f && zoom > 1f) {
+            pushed *= zoom
+            if (pushed > 1.6f) { pushed = 1f; egg.fire(enhance, EggKind.Note) }
+        } else if (zoom < 1f) pushed = 1f
         scale = (scale * zoom).coerceIn(1f, 8f)
         offset = if (scale == 1f) Offset.Zero else offset + pan * scale
     }

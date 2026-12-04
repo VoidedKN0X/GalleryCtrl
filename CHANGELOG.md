@@ -4,6 +4,16 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.0 (2026-12-04)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### New
+- **Drag to select.** Long-press a photo and, without lifting your finger, slide across the grid: every photo between the first one and the one under your finger is selected, like in Google Photos. Slide back to shrink the selection again. Start on a photo that is already selected and the slide unselects instead. Move your finger to the top or bottom edge and the grid scrolls along, so you can select across days. A light tick confirms each change.
+
+### Changed
+- Tapping photos to add or remove them while selecting works as before; a long-press without sliding still selects that one photo (or unselects it if it was already selected).
+
 ## v0.14.0 (2026-12-04)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

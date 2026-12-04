@@ -1,4 +1,13 @@
 package com.vknxworks.galleryctrl.ui.gallery
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.geometry.Offset
 
 import android.Manifest
 import android.app.Activity
@@ -276,6 +285,54 @@ fun MediaGrid(
     val dates = grouped.second
     val gridState = rememberLazyGridState()
 
+    // Drag to select: long-press a photo and slide over others to select (or, starting on a selected photo,
+    // unselect) every photo between the first and the one under your finger. Near the top or bottom edge
+    // the grid scrolls along.
+    val order = remember(groups) { groups.flatMap { it.second }.map { it.id } }
+    val position = remember(order) { HashMap<Long, Int>(order.size * 2).apply { order.forEachIndexed { i, id -> put(id, i) } } }
+    var dragAnchor by remember { mutableStateOf<Int?>(null) }
+    var dragPointer by remember { mutableStateOf<Offset?>(null) }
+    var dragAdding by remember { mutableStateOf(true) }
+    var dragBase by remember { mutableStateOf(setOf<Long>()) }
+    val haptics = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    val edgePx = with(density) { 72.dp.toPx() }
+    val bottomPx = with(density) { 120.dp.toPx() }
+
+    fun photoAt(at: Offset): Long? = gridState.layoutInfo.visibleItemsInfo.firstOrNull { info ->
+        at.x >= info.offset.x && at.x < info.offset.x + info.size.width &&
+            at.y >= info.offset.y && at.y < info.offset.y + info.size.height
+    }?.key as? Long
+
+    fun dragTo(at: Offset) {
+        val anchor = dragAnchor ?: return
+        val i = photoAt(at)?.let { position[it] } ?: return
+        val range = order.subList(minOf(anchor, i), maxOf(anchor, i) + 1)
+        val next = if (dragAdding) dragBase + range else dragBase - range.toSet()
+        if (next != selected) {
+            if (next.size != selected.size) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            selected = next
+        }
+    }
+
+    LaunchedEffect(dragAnchor != null) {
+        while (dragAnchor != null) {
+            val y = dragPointer?.y
+            val h = gridState.layoutInfo.viewportSize.height.toFloat()
+            val speed = when {
+                y == null -> 0f
+                y < edgePx -> -((edgePx - y) / edgePx).coerceIn(0f, 1f) * 28f
+                y > h - bottomPx -> ((y - (h - bottomPx)) / edgePx).coerceIn(0f, 1f) * 28f
+                else -> 0f
+            }
+            if (speed != 0f) {
+                gridState.scrollBy(speed)
+                dragPointer?.let { dragTo(it) }
+            }
+            withFrameNanos { }
+        }
+    }
+
     fun open(item: MediaItem) {
         c.viewerList.value = items
         c.viewerStart.value = items.indexOf(item).coerceAtLeast(0)
@@ -286,7 +343,29 @@ fun MediaGrid(
     Box(modifier) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(settings.columns),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().pointerInput(order) {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { at ->
+                        val id = photoAt(at) ?: return@detectDragGesturesAfterLongPress
+                        val start = position[id] ?: return@detectDragGesturesAfterLongPress
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        dragAdding = id !in selected
+                        dragBase = selected
+                        dragAnchor = start
+                        dragPointer = at
+                        dragTo(at)
+                    },
+                    onDrag = { change, _ ->
+                        if (dragAnchor != null) {
+                            change.consume()
+                            dragPointer = change.position
+                            dragTo(change.position)
+                        }
+                    },
+                    onDragEnd = { dragAnchor = null; dragPointer = null },
+                    onDragCancel = { dragAnchor = null; dragPointer = null },
+                )
+            },
             state = gridState,
             contentPadding = PaddingValues(bottom = 120.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -302,11 +381,11 @@ fun MediaGrid(
                 items(list, key = { it.id }, contentType = { "photo" }) { item ->
                     val isSel = item.id in selected
                     val scale by animateFloatAsState(if (isSel) 0.86f else 1f, label = "sel")
+                    // Long-press is handled by the grid (drag to select); TalkBack's long-press still selects.
                     Box(
-                        Modifier.aspectRatio(1f).combinedClickable(
-                            onClick = { if (selected.isNotEmpty()) selected = if (isSel) selected - item.id else selected + item.id else open(item) },
-                            onLongClick = { selected = selected + item.id },
-                        ),
+                        Modifier.aspectRatio(1f)
+                            .clickable { if (selected.isNotEmpty()) selected = if (isSel) selected - item.id else selected + item.id else open(item) }
+                            .semantics { onLongClick { selected = selected + item.id; true } },
                     ) {
                         Thumb(item, px, Modifier.fillMaxSize().scale(scale).clip(RoundedCornerShape(if (isSel) 12.dp else 0.dp)))
                         if (isSel) Icon(Icons.Outlined.CheckCircle, null, tint = CtrlColors.Accent, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp))

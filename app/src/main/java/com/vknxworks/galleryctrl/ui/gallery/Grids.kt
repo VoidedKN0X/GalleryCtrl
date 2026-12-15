@@ -367,7 +367,7 @@ fun MediaGrid(
                 )
             },
             state = gridState,
-            contentPadding = PaddingValues(bottom = 120.dp),
+            contentPadding = PaddingValues(bottom = 104.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -393,7 +393,7 @@ fun MediaGrid(
                 }
             }
         }
-        FastScroller(gridState, dates, Modifier.align(Alignment.TopEnd).padding(bottom = 120.dp))
+        FastScroller(gridState, dates, Modifier.align(Alignment.TopEnd).padding(bottom = 104.dp))
         if (selected.isNotEmpty()) {
             val sel = items.filter { it.id in selected }
             SelectionBar(
@@ -587,7 +587,7 @@ fun AlbumsScreen() {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = Gutter - 6.dp, end = Gutter - 6.dp, bottom = 120.dp),
+                contentPadding = PaddingValues(start = Gutter - 6.dp, end = Gutter - 6.dp, bottom = 104.dp),
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column(Modifier.padding(horizontal = 6.dp)) {

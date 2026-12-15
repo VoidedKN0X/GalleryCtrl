@@ -4,6 +4,22 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.2 (2026-12-16)
+
+Checked on a phone (Android 17) with photo access denied (no photos of the phone's owner were opened): the first screen, You and Settings, Back, large text and landscape. The viewer change below was checked against the code, not on the phone.
+
+### Fixed
+- **The photo viewer gets the whole screen in landscape.** On a phone held sideways the side rail with the tabs stayed next to an open photo; it now only shows on the tab screens.
+- **A launcher shortcut works after Android closed the app in the background.** Opening GalleryCtrl that way after Android had ended it to free memory could ignore the tab it was opened for; an intent the app already handled is never taken twice.
+- **Large text and display size: every tab fits.** The selected tab's label now gives way (it is left out when it doesn't fit whole) instead of pushing the other tab out of the bar; the bar no longer adds a second side margin. The tab keeps its name for TalkBack.
+- **Settings switches show their whole explanation** instead of cutting it after three lines.
+- **Empty and error messages stay clear of the tab bar** and scroll when they don't fit (large text, landscape).
+- **Landscape: nothing sits under the navigation buttons or the camera cutout.** The background still runs edge to edge.
+- **Quick double Back can't leave an empty screen** (Back is ignored while a screen is still opening, and never closes the first one).
+
+### Documentation
+- README: GalleryCtrl bundles no fonts (it uses your phone's), so the font licence note and file are gone.
+
 ## v0.15.1 (2026-12-15)
 
 The new position of the tab bar was checked on a phone with a debug build before this release was published; the rest is built and checked by CI.

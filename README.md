@@ -10,6 +10,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/GalleryCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-photos.png" width="200" alt="Photos">
+<img src=".github/assets/screenshots/2-viewer.png" width="200" alt="Viewer">
+<img src=".github/assets/screenshots/3-albums.png" width="200" alt="Albums">
+<img src=".github/assets/screenshots/4-on-this-day.png" width="200" alt="On this day">
+</p>
+
 ## Features
 
 - **Works fully offline.** GalleryCtrl doesn't have the internet permission and never goes online

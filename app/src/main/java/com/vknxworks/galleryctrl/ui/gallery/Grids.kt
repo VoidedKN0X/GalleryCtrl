@@ -802,6 +802,7 @@ fun VaultGate() {
     val c = LocalContext.current.container
     val nav = LocalNavigator.current
     val settings by c.settings.settings.collectAsStateWithLifecycle()
+    com.vknxworks.galleryctrl.ui.lock.PrivateScreens.Mark()
     if (settings.lockVault && c.vault.enabled && !VaultLock.open) {
         VaultPinScreen(onCancel = { nav.back() })
     } else {

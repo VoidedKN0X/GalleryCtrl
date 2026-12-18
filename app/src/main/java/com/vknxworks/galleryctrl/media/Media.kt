@@ -158,8 +158,8 @@ class MediaRepository(private val context: Context, private val scope: Coroutine
                 android.content.ContentResolver.QUERY_ARG_SQL_SELECTION,
                 "${MediaStore.Files.FileColumns.MEDIA_TYPE} IN (${MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE}, ${MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO})",
             )
-            putStringArray(android.content.ContentResolver.QUERY_ARG_SORT_COLUMNS, arrayOf(MediaStore.MediaColumns.DATE_TAKEN, MediaStore.MediaColumns.DATE_ADDED))
-            putInt(android.content.ContentResolver.QUERY_ARG_SORT_DIRECTION, android.content.ContentResolver.QUERY_SORT_DIRECTION_DESCENDING)
+            // Not QUERY_ARG_SORT_COLUMNS with one direction: that only sorts the last column newest first (see MediaOrder).
+            putString(android.content.ContentResolver.QUERY_ARG_SQL_SORT_ORDER, MediaOrder.SQL)
             putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, if (trashedOnly) MediaStore.MATCH_ONLY else MediaStore.MATCH_EXCLUDE)
         }
         val out = ArrayList<MediaItem>()
@@ -203,10 +203,12 @@ class MediaRepository(private val context: Context, private val scope: Coroutine
                         trashed = c.getInt(iTrash) == 1,
                         trashExpires = c.getLong(iExp) * 1000,
                     )
-                    if (onFirstRows != null && out.size == FIRST_ROWS && !c.isLast) onFirstRows(ArrayList(out))
+                    if (onFirstRows != null && out.size == FIRST_ROWS && !c.isLast) onFirstRows(ArrayList(out).apply { sortWith(MediaOrder.ITEMS) })
                 }
             }
         }
+        // Files without a date taken show under the date they were added: one order for both kinds.
+        out.sortWith(MediaOrder.ITEMS)
         return out
     }
 

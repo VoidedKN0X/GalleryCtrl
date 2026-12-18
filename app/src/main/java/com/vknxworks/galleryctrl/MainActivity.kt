@@ -95,7 +95,8 @@ fun CtrlWindow(activity: ComponentActivity, onSettingsShown: () -> Unit = {}, co
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     SideEffect { if (loaded) onSettingsShown() }
     // Kept out of screenshots until the saved settings are in, so "Hide in screenshots" applies from the first frame.
-    val secure = !loaded || settings.hideScreenshots || lockCovering(c.vault)
+    // The vault is always kept out of screenshots, also with "Hide in screenshots" off.
+    val secure = !loaded || settings.hideScreenshots || lockCovering(c.vault) || com.vknxworks.galleryctrl.ui.lock.PrivateScreens.showing > 0
     val blankRecents = settings.hideRecents || c.vault.enabled
     // No overlays over the lock and PIN screens, and their content hidden from accessibility misuse.
     GuardWindow(lockCovering(c.vault), sensitive = true)

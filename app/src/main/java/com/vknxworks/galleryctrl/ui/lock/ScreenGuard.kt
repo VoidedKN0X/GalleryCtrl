@@ -1,5 +1,7 @@
 package com.vknxworks.galleryctrl.ui.lock
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -75,4 +77,21 @@ private tailrec fun Context.guardActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.guardActivity()
     else -> null
+}
+
+/**
+ * Screens that never show up in screenshots, screen recordings or on a cast screen, whatever "Hide in
+ * screenshots" is set to: the vault and the photos opened from it.
+ */
+object PrivateScreens {
+    var showing by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+
+    @Composable
+    fun Mark() {
+        DisposableEffect(Unit) {
+            showing++
+            onDispose { showing-- }
+        }
+    }
 }

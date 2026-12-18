@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -99,7 +100,23 @@ import java.util.Date
 /** Full-screen photo or video. Swipe between them, pinch or double-tap to zoom, tap to hide the bars. */
 @Composable
 fun ViewerScreen() {
+    // A photo is looked at on black, also in the light theme: the dark colours for everything on this screen (the
+    // buttons were white squares with white icons in light mode).
+    com.vknxworks.galleryctrl.ui.theme.GalleryCtrlTheme(dark = true) { ViewerContent() }
+}
+
+@Composable
+private fun ViewerContent() {
     val context = LocalContext.current
+    // Light clock and icons in the status bar over the photo, also in the light theme; as they were when you leave.
+    val barView = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(barView) {
+        val window = (barView.context as? android.app.Activity)?.window
+        val bars = window?.let { androidx.core.view.WindowInsetsControllerCompat(it, barView) }
+        val before = bars?.isAppearanceLightStatusBars
+        bars?.isAppearanceLightStatusBars = false
+        onDispose { if (before != null) bars.isAppearanceLightStatusBars = before }
+    }
     val c = context.container
     val nav = LocalNavigator.current
     val settings by c.settings.settings.collectAsStateWithLifecycle()
@@ -162,6 +179,8 @@ fun ViewerScreen() {
                         Text(item.album, color = Color.White.copy(alpha = 0.7f), style = CtrlType.Data)
                     }
                     if (!item.isVideo) CtrlSquareButton(Icons.Outlined.Slideshow, stringResource(R.string.slideshow), { slideshow = true }, tint = Color.White)
+                    // The same 8 dp between buttons as in every top bar.
+                    if (!item.isVideo) Spacer(Modifier.width(8.dp))
                     CtrlSquareButton(Icons.Outlined.MoreVert, stringResource(R.string.more), { more = true }, tint = Color.White)
                 }
                 Row(

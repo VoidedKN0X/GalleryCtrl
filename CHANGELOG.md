@@ -4,6 +4,21 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.3 (2026-12-18)
+
+Checked on a test phone (Galaxy S9, Android 16) with made-up photos, updating from 0.15.2.
+
+### Fixed
+- **Photos are in the right order again:** newest first, by the date a photo was taken. Before, days were listed oldest first after "Today", and files without a date taken came out of place.
+- **The photo viewer in the light theme:** its buttons were white squares with white icons. The viewer now always uses the dark look, with a light clock and icons in the status bar.
+- The slideshow and "more" buttons at the top of the viewer no longer touch.
+- The current tab always shows its name when there is room for it; single-line texts end in an ellipsis instead of being cut off.
+
+### Security
+- **The vault never shows in screenshots, screen recordings or on a cast screen**, whatever "Hide in screenshots" is set to. That also goes for photos opened from it.
+- The keyboard is asked not to learn from what you type in GalleryCtrl. Words it already knows are still suggested.
+- Releases are signed with APK Signature Scheme v3 as well as v2, with the same key: updates install as before.
+
 ## v0.15.2 (2026-12-16)
 
 Checked on a phone (Android 17) with photo access denied (no photos of the phone's owner were opened): the first screen, You and Settings, Back, large text and landscape. The viewer change below was checked against the code, not on the phone.

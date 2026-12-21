@@ -62,15 +62,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 **Automatic updates:** on your phone, tap the Obtainium button above. Install [Obtainium](https://github.com/ImranR98/Obtainium) first; the button adds GalleryCtrl and installs every new release for you. If the button doesn't open the app, add `https://github.com/VoidedKN0X/GalleryCtrl` in Obtainium by hand.
 
-## Getting started
-
-- **Access:** allow all photos and videos, or pick only some ("Select photos and videos"). You can choose more later from the banner on the Photos tab.
-- **View:** tap a photo. Tap again to hide the bars; pinch or double-tap to zoom; the play button starts a slideshow.
-- **Select:** long-press a photo, tap more, then use the bar at the bottom.
-- **Vault:** select photos and tap the lock. Open it from **Albums > Vault**. Android asks you to confirm removing the originals from your library.
-- **Duplicates:** **Albums > Duplicates** compares your photos on the phone; **Keep best** deletes the others in that group.
-- **Settings** (profile picture): grid size, On this day, slideshow speed, hidden folders, the vault PIN, privacy, and back up and restore.
-
 ## Is it safe to install?
 
 - **Open source.** All of GalleryCtrl's code is in this repo, under the GPL-3.0 licence. Anyone can read it.
@@ -101,6 +92,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 See [Privacy](#privacy) for what happens to your data.
 
+## Getting started
+
+- **Access:** allow all photos and videos, or pick only some ("Select photos and videos"). You can choose more later from the banner on the Photos tab.
+- **View:** tap a photo. Tap again to hide the bars; pinch or double-tap to zoom; the play button starts a slideshow.
+- **Select:** long-press a photo, tap more, then use the bar at the bottom.
+- **Vault:** select photos and tap the lock. Open it from **Albums > Vault**. Android asks you to confirm removing the originals from your library.
+- **Duplicates:** **Albums > Duplicates** compares your photos on the phone; **Keep best** deletes the others in that group.
+- **Settings** (profile picture): grid size, On this day, slideshow speed, hidden folders, the vault PIN, privacy, and back up and restore.
+
 ## App lock and vault
 
 Turn the app lock on under **Settings > Privacy and security > App lock**. It's off until you turn it on.
@@ -126,6 +126,10 @@ Turn the app lock on under **Settings > Privacy and security > App lock**. It's 
 - **Sharing sends the original file.** A photo or video you share goes to the other app exactly as it is, including the place it was taken if the file has one. GalleryCtrl no longer makes location-free copies; if a file must not carry its location, remove it before sharing or use a camera that doesn't record one.
 - The vault and settings are in GalleryCtrl's private storage. Android backups don't include them, and GalleryCtrl is left out of Android's cloud backup and its phone-to-phone transfer.
 - The Support, Report a bug, Source code and Licence links on the You page open in your browser, only when you tap them.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/GalleryCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## How GalleryCtrl is made
 

@@ -41,6 +41,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Set as** wallpaper or contact photo, and **slideshows** of any album (2, 4 or 8 seconds per photo)
 - **Duplicate finder:** near-identical photos (bursts, re-saved copies) found on the phone by comparing structure and colour; keep the best and delete the rest
 - **Encrypted vault:** move photos and videos into GalleryCtrl's own storage, encrypted with AES-256-GCM under a key held in the phone's secure hardware; the originals are removed from your library. View, restore or delete them (videos of any size play, seek and restore); the vault can ask for your app PIN every time you open it
+- **Bring in a vault export:** a password-protected copy of a vault, made with GalleryCtrl for Linux, is added to this vault with the button at the top of the vault. What was already there is skipped; nothing decrypted is written anywhere
 - **Delete means deleted:** there's no trash bin, so deleted photos don't linger in a hidden folder. Android asks you to confirm each delete
 - **Limited access:** allow only the photos you pick, and add more any time
 - **Back up and restore settings** to a file you pick (no PIN, keys, vault or photos in it; a restore never weakens privacy settings)

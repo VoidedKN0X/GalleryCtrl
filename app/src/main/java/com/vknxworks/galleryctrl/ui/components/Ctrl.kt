@@ -368,6 +368,7 @@ fun CtrlTextField(
     minLines: Int = 1,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
 ) {
     OutlinedTextField(
         value = value,
@@ -381,6 +382,7 @@ fun CtrlTextField(
         minLines = minLines,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation,
         textStyle = MaterialTheme.typography.bodyLarge,
         shape = CtrlShapes.Field,
         colors = ctrlFieldColors(),

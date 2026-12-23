@@ -231,4 +231,26 @@
     <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
     <!-- Easter eggs -->
     <string name="egg_enhance">Enhance! 🔍 …no, that\'s really all of it</string>
+    <string name="vault_import">Bring in a vault export</string>
+    <string name="vault_import_body">A password-protected copy of a vault, made with GalleryCtrl on another phone. What is in it is added to this vault and encrypted with this phone’s key. The file itself stays as it is.</string>
+    <string name="vault_import_password">Password of the export</string>
+    <string name="vault_import_go">Bring in</string>
+    <string name="vault_import_wrong">That password doesn’t open this file.</string>
+    <string name="vault_import_not_one">This isn’t a GalleryCtrl vault export, or it was made by a newer version.</string>
+    <string name="vault_import_failed">The import stopped: the file couldn’t be read, or there isn’t enough free space. What came in before that is in the vault. You can try again; those are skipped.</string>
+    <string name="vault_import_incomplete">The file ends too early or is damaged, so something may be missing.</string>
+    <string name="vault_importing">Bringing in an export: %1$d added. Keep GalleryCtrl open.</string>
+    <string name="vault_import_ok">OK</string>
+    <plurals name="vault_import_added">
+        <item quantity="one">%1$d item added to the vault.</item>
+        <item quantity="other">%1$d items added to the vault.</item>
+    </plurals>
+    <plurals name="vault_import_already">
+        <item quantity="one">%1$d was already in the vault.</item>
+        <item quantity="other">%1$d were already in the vault.</item>
+    </plurals>
+    <plurals name="vault_import_damaged">
+        <item quantity="one">%1$d was damaged and left out.</item>
+        <item quantity="other">%1$d were damaged and left out.</item>
+    </plurals>
 </resources>

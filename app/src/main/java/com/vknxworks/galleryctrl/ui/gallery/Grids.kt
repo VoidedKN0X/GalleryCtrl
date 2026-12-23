@@ -833,7 +833,8 @@ private fun VaultScreen() {
         }
     }
     Column(Modifier.fillMaxSize()) {
-        ScreenTopBar(stringResource(R.string.vault))
+        ScreenTopBar(stringResource(R.string.vault)) { VaultImportButton() }
+        VaultImportProgress(Modifier.padding(horizontal = Gutter, vertical = 4.dp))
         if (entries.isEmpty()) {
             MessageView(Icons.Outlined.Lock, stringResource(R.string.vault_empty), stringResource(R.string.vault_body))
         } else {

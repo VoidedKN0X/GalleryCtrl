@@ -231,4 +231,26 @@
     <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
     <!-- Easter eggs -->
     <string name="egg_enhance">Améliorer ! 🔍 …non, c\'est vraiment tout</string>
+    <string name="vault_import">Importer un export du coffre</string>
+    <string name="vault_import_body">Une copie d’un coffre protégée par un mot de passe, créée avec GalleryCtrl sur un autre téléphone. Son contenu est ajouté à ce coffre et chiffré avec la clé de ce téléphone. Le fichier lui-même reste tel quel.</string>
+    <string name="vault_import_password">Mot de passe de l’export</string>
+    <string name="vault_import_go">Importer</string>
+    <string name="vault_import_wrong">Ce mot de passe n’ouvre pas ce fichier.</string>
+    <string name="vault_import_not_one">Ce n’est pas un export de coffre de GalleryCtrl, ou il a été créé par une version plus récente.</string>
+    <string name="vault_import_failed">L’import s’est arrêté : le fichier n’a pas pu être lu ou l’espace libre ne suffit pas. Ce qui était déjà importé est dans le coffre. Vous pouvez réessayer ; ces éléments seront ignorés.</string>
+    <string name="vault_import_incomplete">Le fichier se termine trop tôt ou est endommagé ; il peut donc manquer quelque chose.</string>
+    <string name="vault_importing">Import d’un export : %1$d ajoutés. Gardez GalleryCtrl ouvert.</string>
+    <string name="vault_import_ok">OK</string>
+    <plurals name="vault_import_added">
+        <item quantity="one">%1$d élément ajouté au coffre.</item>
+        <item quantity="other">%1$d éléments ajoutés au coffre.</item>
+    </plurals>
+    <plurals name="vault_import_already">
+        <item quantity="one">%1$d était déjà dans le coffre.</item>
+        <item quantity="other">%1$d étaient déjà dans le coffre.</item>
+    </plurals>
+    <plurals name="vault_import_damaged">
+        <item quantity="one">%1$d était endommagé et a été laissé de côté.</item>
+        <item quantity="other">%1$d étaient endommagés et ont été laissés de côté.</item>
+    </plurals>
 </resources>

@@ -231,4 +231,26 @@
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
     <!-- Easter eggs -->
     <string name="egg_enhance">Verbessern! 🔍 …nein, mehr gibt es wirklich nicht</string>
+    <string name="vault_import">Tresor-Export einlesen</string>
+    <string name="vault_import_body">Eine passwortgeschützte Kopie eines Tresors, erstellt mit GalleryCtrl auf einem anderen Smartphone. Der Inhalt kommt in diesen Tresor und wird mit dem Schlüssel dieses Smartphones verschlüsselt. Die Datei selbst bleibt unverändert.</string>
+    <string name="vault_import_password">Passwort des Exports</string>
+    <string name="vault_import_go">Einlesen</string>
+    <string name="vault_import_wrong">Dieses Passwort öffnet die Datei nicht.</string>
+    <string name="vault_import_not_one">Das ist kein Tresor-Export von GalleryCtrl, oder er stammt von einer neueren Version.</string>
+    <string name="vault_import_failed">Das Einlesen wurde beendet: Die Datei konnte nicht gelesen werden oder der freie Speicher reicht nicht. Was schon eingelesen war, ist im Tresor. Du kannst es erneut versuchen; das wird dann übersprungen.</string>
+    <string name="vault_import_incomplete">Die Datei endet zu früh oder ist beschädigt, es kann also etwas fehlen.</string>
+    <string name="vault_importing">Export wird eingelesen: %1$d hinzugefügt. Lass GalleryCtrl geöffnet.</string>
+    <string name="vault_import_ok">OK</string>
+    <plurals name="vault_import_added">
+        <item quantity="one">%1$d Element zum Tresor hinzugefügt.</item>
+        <item quantity="other">%1$d Elemente zum Tresor hinzugefügt.</item>
+    </plurals>
+    <plurals name="vault_import_already">
+        <item quantity="one">%1$d war schon im Tresor.</item>
+        <item quantity="other">%1$d waren schon im Tresor.</item>
+    </plurals>
+    <plurals name="vault_import_damaged">
+        <item quantity="one">%1$d war beschädigt und wurde ausgelassen.</item>
+        <item quantity="other">%1$d waren beschädigt und wurden ausgelassen.</item>
+    </plurals>
 </resources>

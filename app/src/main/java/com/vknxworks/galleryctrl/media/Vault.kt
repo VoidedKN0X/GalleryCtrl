@@ -95,6 +95,14 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
     /** Old-format files that couldn't be converted this time (too large or not readable); tried again next start. */
     val unconverted: StateFlow<Int> = _unconverted.asStateFlow()
 
+    private val _importing = MutableStateFlow<Int?>(null)
+
+    /** How many photos and videos an import has added so far; null when none is running. */
+    val importing: StateFlow<Int?> = _importing.asStateFlow()
+
+    /** Goes up when everything is erased, so an import that is still running stops. */
+    @Volatile private var erased = 0
+
     /** Guards the index and the files: adds, removes, restores and conversions happen one at a time. */
     private val mutex = Mutex()
     private val loaded = CompletableDeferred<Unit>()
@@ -311,6 +319,48 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
         }
     }
 
+    /**
+     * Adds what is in a vault export ([VaultExportReader]) to the vault. Each photo or video is encrypted again with
+     * this phone's key, piece by piece, and is in the vault's list as soon as it is whole: stopping half-way loses
+     * nothing that came in, and doing it again skips those. Nothing decrypted is written anywhere. Runs to the end
+     * even if the screen that started it is gone. Throws when the export can't be opened, read or stored.
+     */
+    suspend fun bringIn(uri: Uri, password: CharArray): ImportResult = withContext(Dispatchers.IO) {
+        loaded.await()
+        if (!_importing.compareAndSet(null, 0)) throw IOException("already running")
+        try {
+            val before = erased
+            val input = context.contentResolver.openInputStream(uri)?.buffered(256 * 1024) ?: throw IOException("no stream")
+            VaultExportReader.open(input, password).use { export ->
+                importExport(
+                    export,
+                    // Ends like a cut-off add, so the next start removes it when the app was stopped here.
+                    File(dir, "import.gcv.tmp"),
+                    known = { d -> _entries.value.any { it.name == d.name && it.size == d.size && it.date == d.date } },
+                ) { d, thumbnail, file ->
+                    mutex.withLock {
+                        if (erased != before) return@withLock false
+                        val id = UUID.randomUUID().toString()
+                        try {
+                            VaultFormat.writeFile(chunked(id), wrapper) { enc -> file.inputStream().copyTo(enc, 64 * 1024) }
+                            if (thumbnail.isNotEmpty()) runCatching { VaultFormat.writeFile(thumbFile(id), wrapper) { it.write(thumbnail) } }
+                            save(_entries.value + VaultEntry(id, d.name, d.mime, d.date, d.size, d.width, d.height))
+                        } catch (t: Throwable) {
+                            chunked(id).delete()
+                            thumbFile(id).delete()
+                            throw t
+                        }
+                        _importing.value = (_importing.value ?: 0) + 1
+                        true
+                    }
+                }
+            }
+        } finally {
+            password.fill('\u0000')
+            _importing.value = null
+        }
+    }
+
     private fun writeThumb(id: String, bmp: Bitmap) {
         val jpeg = ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
         VaultFormat.writeFile(thumbFile(id), wrapper) { it.write(jpeg) }
@@ -515,6 +565,7 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
 
     /** Deletes every file in the vault and its key: what's left on the flash can't be decrypted any more. */
     suspend fun deleteAll() = withContext(Dispatchers.IO) {
+        erased++
         mutex.withLock {
             dir.listFiles()?.forEach { it.delete() }
             closeCache()

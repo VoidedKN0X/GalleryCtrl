@@ -231,4 +231,26 @@
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
     <!-- Easter eggs -->
     <string name="egg_enhance">Verbeter! 🔍 …nee, meer is er echt niet</string>
+    <string name="vault_import">Kluisexport binnenhalen</string>
+    <string name="vault_import_body">Een kopie van een kluis met een wachtwoord, gemaakt met GalleryCtrl op een andere telefoon. Wat erin zit, komt bij deze kluis en wordt versleuteld met de sleutel van deze telefoon. Het bestand zelf blijft zoals het is.</string>
+    <string name="vault_import_password">Wachtwoord van de export</string>
+    <string name="vault_import_go">Binnenhalen</string>
+    <string name="vault_import_wrong">Dat wachtwoord opent dit bestand niet.</string>
+    <string name="vault_import_not_one">Dit is geen kluisexport van GalleryCtrl, of hij is gemaakt door een nieuwere versie.</string>
+    <string name="vault_import_failed">Het binnenhalen is gestopt: het bestand kon niet gelezen worden of er is te weinig vrije ruimte. Wat er al binnen was, zit in de kluis. Je kunt het opnieuw proberen; dat wordt dan overgeslagen.</string>
+    <string name="vault_import_incomplete">Het bestand stopt te vroeg of is beschadigd; er kan dus iets ontbreken.</string>
+    <string name="vault_importing">Export binnenhalen: %1$d toegevoegd. Houd GalleryCtrl open.</string>
+    <string name="vault_import_ok">OK</string>
+    <plurals name="vault_import_added">
+        <item quantity="one">%1$d item toegevoegd aan de kluis.</item>
+        <item quantity="other">%1$d items toegevoegd aan de kluis.</item>
+    </plurals>
+    <plurals name="vault_import_already">
+        <item quantity="one">%1$d zat al in de kluis.</item>
+        <item quantity="other">%1$d zaten al in de kluis.</item>
+    </plurals>
+    <plurals name="vault_import_damaged">
+        <item quantity="one">%1$d was beschadigd en is weggelaten.</item>
+        <item quantity="other">%1$d waren beschadigd en zijn weggelaten.</item>
+    </plurals>
 </resources>

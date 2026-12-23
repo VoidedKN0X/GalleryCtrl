@@ -4,6 +4,16 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.16.0 (2026-12-23)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9 and made-up pictures: updating from 0.15.4 with the app lock on works, and tapping the active Photos or Albums tab goes back to the top. An export with three photos and a video, written by the Linux app's own code, was brought into the vault; restored to the library, all four files were identical to the originals. A wrong password, another kind of file, bringing in the same export again and an import cut off by stopping the app were tried too. A real export from a Linux phone was not.
+
+### New
+- **Bring in a vault export.** GalleryCtrl for Linux can write its vault to one password-protected file. The new button at the top of the vault (**Albums > Vault**) opens such a file: give its password, and the photos and videos in it are added to this vault, encrypted with this phone's own key. Nothing decrypted is written anywhere on the way. What was already in the vault is skipped, so an import that was cut off can simply be done again.
+
+### Fixed
+- **Tap the tab you're on to go back to the top** of its page, in the bar at the bottom and in the side rail in landscape. Until now that did nothing.
+
 ## v0.15.4 (2026-12-21)
 
 No change to the app itself.

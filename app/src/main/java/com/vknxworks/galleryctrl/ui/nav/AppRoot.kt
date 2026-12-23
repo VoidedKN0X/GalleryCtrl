@@ -112,6 +112,11 @@ private fun MainScaffold() {
     val inViewer = dest?.hasRoute(ViewerRoute::class) == true
 
     fun selectTab(i: Int) {
+        // The tab you're already on: back to the top of its page.
+        if (i == selectedIndex) {
+            TabReselect.fire(topDestinations[i].route)
+            return
+        }
         navController.navigate(topDestinations[i].route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true

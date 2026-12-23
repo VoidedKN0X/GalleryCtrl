@@ -123,13 +123,16 @@ import com.vknxworks.galleryctrl.ui.components.SectionLabel
 import com.vknxworks.galleryctrl.ui.components.TabTitle
 import com.vknxworks.galleryctrl.ui.components.bottomClearance
 import com.vknxworks.galleryctrl.ui.nav.AlbumRoute
+import com.vknxworks.galleryctrl.ui.nav.AlbumsRoute
 import com.vknxworks.galleryctrl.ui.nav.DuplicatesRoute
 import com.vknxworks.galleryctrl.ui.nav.LocalNavigator
 import com.vknxworks.galleryctrl.ui.nav.OnThisDayRoute
+import com.vknxworks.galleryctrl.ui.nav.PhotosRoute
 import com.vknxworks.galleryctrl.ui.nav.SearchRoute
 import com.vknxworks.galleryctrl.ui.nav.StorageRoute
 import com.vknxworks.galleryctrl.ui.nav.VaultRoute
 import com.vknxworks.galleryctrl.ui.nav.ViewerRoute
+import com.vknxworks.galleryctrl.ui.nav.rememberTabGridState
 import com.vknxworks.galleryctrl.ui.theme.CtrlColors
 import com.vknxworks.galleryctrl.ui.theme.CtrlType
 import com.vknxworks.galleryctrl.ui.theme.Gutter
@@ -283,7 +286,7 @@ fun MediaGrid(
     }
     val groups = grouped.first
     val dates = grouped.second
-    val gridState = rememberLazyGridState()
+    val gridState = rememberTabGridState(PhotosRoute)
 
     // Drag to select: long-press a photo and slide over others to select (or, starting on a selected photo,
     // unselect) every photo between the first and the one under your finger. Near the top or bottom edge
@@ -585,6 +588,7 @@ fun AlbumsScreen() {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             TabTitle(stringResource(R.string.tab_albums))
             LazyVerticalGrid(
+                state = rememberTabGridState(AlbumsRoute),
                 columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = Gutter - 6.dp, end = Gutter - 6.dp, bottom = 104.dp),

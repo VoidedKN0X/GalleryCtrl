@@ -830,7 +830,6 @@ private fun ClosedVault(lost: Boolean, count: Int) {
             stringResource(if (lost) R.string.vault_lost else R.string.vault_not_now),
             stringResource(if (lost) R.string.vault_lost_body else R.string.vault_not_now_body) +
                 if (count > 0) "\n\n" + pluralStringResource(R.plurals.vault_stored, count, count) else "",
-            Modifier.weight(1f),
             actionLabel = stringResource(if (trying) R.string.vault_trying else R.string.lock_try_again),
             onAction = {
                 if (!trying) {
@@ -841,12 +840,11 @@ private fun ClosedVault(lost: Boolean, count: Int) {
                     }
                 }
             },
+            // After "Try again", also when large text makes the page scroll: this one deletes.
+            below = {
+                if (lost) TextButton(onClick = { emptying = true }) { Text(stringResource(R.string.vault_make_empty), color = CtrlColors.Error) }
+            },
         )
-        if (lost) {
-            TextButton(onClick = { emptying = true }, Modifier.align(Alignment.CenterHorizontally).navigationBarsPadding().padding(bottom = 8.dp)) {
-                Text(stringResource(R.string.vault_make_empty), color = CtrlColors.Error)
-            }
-        }
     }
     if (emptying) {
         com.vknxworks.galleryctrl.ui.components.ConfirmDialog(

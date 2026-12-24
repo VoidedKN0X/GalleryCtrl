@@ -22,6 +22,7 @@ import android.system.ErrnoException
 import android.system.OsConstants
 import android.util.LruCache
 import android.util.Size
+import com.vknxworks.galleryctrl.data.lock.keystoreIsBusy
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -239,10 +240,18 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
     private fun findKey(): SecretKey? =
         KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.getKey(ALIAS, null) as SecretKey?
 
-    private fun key(mayMake: Boolean = false): SecretKey {
-        findKey()?.let { return it }
-        // Making one takes the place of the old one for good, so never because it only wasn't found just now.
-        if (!mayMake) throw IOException("no vault key")
+    private fun key(mayMake: Boolean = false): SecretKey = usableKey(mayMake, ::findKey, ::tryOut, ::keystoreIsBusy, ::makeKey)
+
+    /** Throws when [key] can't be used: some phones lose their keys with an update, and only say so when one is used. */
+    private fun tryOut(key: SecretKey) {
+        val probe = ByteArray(16)
+        val seal = Cipher.getInstance(GCM).apply { init(Cipher.ENCRYPT_MODE, key) }
+        val sealed = seal.doFinal(probe)
+        val open = Cipher.getInstance(GCM).apply { init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, seal.iv)) }
+        check(open.doFinal(sealed).contentEquals(probe)) { "read back something else" }
+    }
+
+    private fun makeKey(): SecretKey {
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         gen.init(
             KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)

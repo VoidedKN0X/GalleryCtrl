@@ -323,6 +323,22 @@ class VaultIndexTest {
         assertFalse(index.mayMakeKey())
     }
 
+    @Test fun `a lost key only makes way for a new one while the vault is empty and the storage isn't busy`() {
+        class Busy : Exception()
+        fun key(mayMake: Boolean, old: String?, find: Exception? = null, use: Exception? = null) = runCatching {
+            usableKey(mayMake, { find?.let { throw it }; old }, { use?.let { e -> throw e } }, { it is Busy }, { "new" })
+        }.getOrElse { it.javaClass.simpleName }
+        val lost = java.security.UnrecoverableKeyException()
+        for (empty in listOf(true, false)) assertEquals("old", key(empty, "old"))
+        assertEquals("new", key(true, null))
+        assertEquals("new", key(true, "old", use = lost))
+        assertEquals("new", key(true, "old", find = lost))
+        assertEquals("Busy", key(true, "old", use = Busy()))
+        assertEquals("Busy", key(true, "old", find = Busy()))
+        assertEquals("IOException", key(false, null))
+        assertEquals("UnrecoverableKeyException", key(false, "old", find = lost))
+    }
+
     @Test fun `the plain list of the first versions is still taken over`() {
         val a = photo("a")
         File(dir, "index.json").writeText(kotlinx.serialization.json.Json.encodeToString(listOf(a)))

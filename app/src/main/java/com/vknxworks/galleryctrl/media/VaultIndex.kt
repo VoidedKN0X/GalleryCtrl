@@ -21,6 +21,21 @@ interface VaultKey {
     fun exists(): Boolean
 }
 
+/**
+ * The vault's key. Making one takes the place of the old one for good, so never because it only wasn't found or didn't
+ * answer just now: only with [mayMake] (there is nothing in the vault that the old one could open) and when there is
+ * none, or [tryOut] says it can't be used and that isn't because the phone's secure storage is [busy].
+ */
+internal fun <K> usableKey(mayMake: Boolean, find: () -> K?, tryOut: (K) -> Unit, busy: (Throwable) -> Boolean, make: () -> K): K {
+    val old = try {
+        find()?.also { if (mayMake) tryOut(it) }
+    } catch (e: Exception) {
+        if (!mayMake || busy(e)) throw e
+        null
+    }
+    return old ?: if (mayMake) make() else throw IOException("no vault key")
+}
+
 enum class VaultState {
     Loading,
 

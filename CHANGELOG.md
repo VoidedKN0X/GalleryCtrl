@@ -4,6 +4,21 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.16.1 (2026-12-24)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9 and made-up photos. The fault was first seen in 0.16.0: after one failed answer the vault was called empty while the photo was still in it. Updating that to this version brought the photo back, together with one added since, and every photo file stayed the same byte for byte. Also seen: the secure storage failing for a while, a lost vault key, the app closed while the vault's list was being saved, and a lost PIN key with the vault opened again afterwards by a pretend fingerprint, and once by resetting the lock with a pretend screen lock. In builds shrunk like the released ones: updating from 0.16.0 with the app lock on, a wrong and the right PIN, and a second start. Not tried: a real fingerprint, and resetting the lock with a real screen lock.
+
+### Fixed
+- **The vault could look empty while your photos were still in it.** When the phone's secure storage didn't answer once at the start, GalleryCtrl put the vault's list aside and never looked at it again. Now it asks again, and if the vault still can't be opened it says so: your photos are still there, and nothing in the vault is changed until it opens. A list that an older version put aside is found again and added to what is in the vault now.
+- If the key of the vault is really gone, the vault says that too, keeps everything, and only empties itself when you ask for it.
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. GalleryCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again; everything stays, also the vault. Without a fingerprint, the phone's screen lock lets you reset the lock and keep everything. If the secure storage only didn't answer, it says that instead, and it doesn't count as a wrong try.
+- With the phone on its side, the PIN digits are next to the dots instead of below the edge of the screen.
+
+### Security
+- New keys are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself at the next unlock with the PIN. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+- The vault's own key is only made for a vault with nothing in it, so it can't take the place of one that didn't answer.
+
 ## v0.16.0 (2026-12-23)
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9 and made-up pictures: updating from 0.15.4 with the app lock on works, and tapping the active Photos or Albums tab goes back to the top. An export with three photos and a video, written by the Linux app's own code, was brought into the vault; restored to the library, all four files were identical to the originals. A wrong password, another kind of file, bringing in the same export again and an import cut off by stopping the app were tried too. A real export from a Linux phone was not.

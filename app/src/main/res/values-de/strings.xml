@@ -88,8 +88,8 @@
         <item quantity="other">%1$d Fotos und Videos sind im Tresor gespeichert.</item>
     </plurals>
     <plurals name="vault_some_closed">
-        <item quantity="one">%1$d weiteres Element lässt sich mit dem Schlüssel dieses Smartphones nicht öffnen. Es bleibt gespeichert.</item>
-        <item quantity="other">%1$d weitere Elemente lassen sich mit dem Schlüssel dieses Smartphones nicht öffnen. Sie bleiben gespeichert.</item>
+        <item quantity="one">%1$d weiteres Element kann nicht angezeigt werden. Es bleibt gespeichert.</item>
+        <item quantity="other">%1$d weitere Elemente können nicht angezeigt werden. Sie bleiben gespeichert.</item>
     </plurals>
     <string name="vault_delete_failed">Dieses Element konnte nicht gelöscht werden. Es ist noch im Tresor.</string>
     <string name="vault_hint">Verschlüsselt mit einem Schlüssel in der sicheren Hardware dieses Smartphones. Tippe auf ein Element, um es anzusehen, wiederherzustellen oder zu löschen.</string>

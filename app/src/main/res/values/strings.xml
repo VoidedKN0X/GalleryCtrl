@@ -88,8 +88,8 @@
         <item quantity="other">%1$d photos and videos are stored in the vault.</item>
     </plurals>
     <plurals name="vault_some_closed">
-        <item quantity="one">%1$d more can\'t be opened with this phone\'s key. It stays stored.</item>
-        <item quantity="other">%1$d more can\'t be opened with this phone\'s key. They stay stored.</item>
+        <item quantity="one">%1$d more can\'t be shown. It stays stored.</item>
+        <item quantity="other">%1$d more can\'t be shown. They stay stored.</item>
     </plurals>
     <string name="vault_delete_failed">Couldn\'t delete this item. It\'s still in the vault.</string>
     <string name="vault_hint">Encrypted with a key in this phone\'s secure hardware. Tap an item to view, restore or delete it.</string>

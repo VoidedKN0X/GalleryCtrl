@@ -88,8 +88,8 @@
         <item quantity="other">Er staan %1$d foto\'s en video\'s in de kluis.</item>
     </plurals>
     <plurals name="vault_some_closed">
-        <item quantity="one">Nog %1$d item kan niet geopend worden met de sleutel van deze telefoon. Het blijft bewaard.</item>
-        <item quantity="other">Nog %1$d items kunnen niet geopend worden met de sleutel van deze telefoon. Ze blijven bewaard.</item>
+        <item quantity="one">%1$d ander item kan niet worden getoond. Het blijft bewaard.</item>
+        <item quantity="other">%1$d andere items kunnen niet worden getoond. Ze blijven bewaard.</item>
     </plurals>
     <string name="vault_delete_failed">Dit item kon niet verwijderd worden. Het zit nog in de kluis.</string>
     <string name="vault_hint">Versleuteld met een sleutel in de beveiligde hardware van deze telefoon. Tik op een item om het te bekijken, terug te zetten of te verwijderen.</string>

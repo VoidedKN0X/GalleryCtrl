@@ -891,6 +891,8 @@ private fun VaultScreen() {
         }
         if (state == VaultState.Loading) {
             // Neither empty nor closed: not known yet.
+        } else if (entries.isEmpty() && closed > 0) {
+            // Not empty: the line above says what is still in it.
         } else if (entries.isEmpty()) {
             MessageView(Icons.Outlined.Lock, stringResource(R.string.vault_empty), stringResource(R.string.vault_body))
         } else {

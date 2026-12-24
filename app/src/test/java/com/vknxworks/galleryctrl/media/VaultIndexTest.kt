@@ -220,15 +220,69 @@ class VaultIndexTest {
         assertEquals(2, index().load().entries.size)
     }
 
-    @Test fun `a photo without a place in the list is never deleted`() {
+    @Test fun `a photo left by an add that was cut off is listed again, one that doesn't open is counted`() {
         val a = photo("a"); saved(a)
         val stray = photo("stray")
-        val index = index()
-        index.load()
-        index.save(emptyList())
-        index.load()
-        assertTrue(File(dir, "${stray.id}.gcv").exists())
-        assertTrue(File(dir, "${a.id}.gcv").exists())
+        val half = UUID.randomUUID().toString()
+        File(dir, "$half.gcv").writeBytes(byteArrayOf(1, 2, 3))
+        val old = UUID.randomUUID().toString()
+        File(dir, "$old.bin").writeBytes(ByteArray(40))
+        val before = files().filterKeys { it != "index.bin" }
+        val l = index().load()
+        assertEquals(VaultState.Ready, l.state)
+        assertEquals(setOf(a.id, stray.id), l.entries.map { it.id }.toSet())
+        assertTrue(a in l.entries)
+        assertEquals(2, l.closed)
+        assertEquals(before, files().filterKeys { it != "index.bin" })
+        // The same at the next start: nothing twice.
+        assertEquals(l.entries, index().load().entries)
+        assertEquals(0, phone.made)
+    }
+
+    @Test fun `photos without any list are shown, not an empty vault`() {
+        val a = photo("a"); val b = photo("b")
+        val old = UUID.randomUUID().toString()
+        File(dir, "$old.bin").writeBytes(ByteArray(40))
+        val before = files()
+        // Not while the key doesn't answer, and nothing is written then.
+        phone.failures = 1000
+        val not = index().load()
+        assertEquals(VaultState.NotNow, not.state)
+        assertEquals(3, not.closed)
+        assertEquals(before, files())
+        phone.failures = 0
+        val l = index().load()
+        assertEquals(VaultState.Ready, l.state)
+        assertEquals(setOf(a.id, b.id), l.entries.map { it.id }.toSet())
+        assertEquals(1, l.closed)
+        assertEquals(before, files().filterKeys { it != "index.bin" })
+        assertEquals(l.entries, index().load().entries)
+        // The same names with another key: counted, not called empty, and still nothing deleted.
+        main.delete()
+        phone.key = ByteArray(32)
+        val other = index().load()
+        assertTrue(other.entries.isEmpty())
+        assertEquals(3, other.closed)
+        assertEquals(before, files())
+        assertEquals(0, phone.made)
+    }
+
+    @Test fun `photos in a list that doesn't open yet are only counted, so that they keep their names`() {
+        val a = photo("holiday.jpg"); saved(a)
+        main.renameTo(aside(5))
+        val b = photo("b")
+        phone.run { main.writeBytes(encrypt(kotlinx.serialization.json.Json.encodeToString(listOf(b)).encodeToByteArray(), false)) }
+        val before = files()
+        // Every try for the list set aside fails, at first and after the key itself was found to work.
+        phone.asked = 0
+        phone.failOn = setOf(1, 2, 3, 8, 9, 10)
+        val now = index().load()
+        assertEquals(VaultState.Ready, now.state)
+        assertEquals(listOf(b), now.entries)
+        assertEquals(1, now.closed)
+        assertEquals(before, files())
+        phone.failOn = emptySet()
+        assertEquals(setOf(a, b), index().load().entries.toSet())
     }
 
     @Test fun `a list that can't be written leaves the old one, and nothing is deleted`() {

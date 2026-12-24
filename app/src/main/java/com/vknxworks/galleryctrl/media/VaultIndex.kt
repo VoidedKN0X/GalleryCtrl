@@ -41,8 +41,8 @@ enum class VaultState {
  * - One failure never counts: an index that doesn't open stays where it is, under its own name, and nothing is written.
  * - Versions before this one put such an index aside (`index.unreadable-<time>.bin`) and went on with an empty list.
  *   Those are looked for again and added to the list, by id.
- * - A photo or video without a place in the list is never deleted. When a list is damaged for good while the key works,
- *   they are listed again from the files themselves.
+ * - A photo or video without a place in the list is never deleted. When no list knows it (one is damaged or missing, or
+ *   adding it was cut off) while the key works, it is listed again from the file itself, or counted if it doesn't open.
  *
  * Not safe to call from two threads at once: [Vault] guards it.
  */
@@ -73,9 +73,17 @@ class VaultIndex(
         val main = index.takeIf { it.exists() } ?: legacyIndex.takeIf { it.exists() }
         val stored = stored()
         if (main == null && aside.isEmpty()) {
-            // Nothing was ever listed. Photo files without their key can only mean the key is gone.
-            val gone = stored.isNotEmpty() && keyState() == KeyState.Gone
-            return if (gone) Loaded(VaultState.Lost, emptyList(), stored.size) else Loaded(VaultState.Ready, emptyList())
+            if (stored.isEmpty()) return Loaded(VaultState.Ready, emptyList())
+            // Photos and no list at all: not an empty vault.
+            return when (keyState()) {
+                KeyState.Gone -> Loaded(VaultState.Lost, emptyList(), stored.size)
+                KeyState.NotNow -> Loaded(VaultState.NotNow, emptyList(), stored.size)
+                KeyState.Works -> {
+                    val list = found(stored)
+                    if (list.isNotEmpty()) runCatching { write(list) {} }
+                    Loaded(VaultState.Ready, list, stored.size - list.size)
+                }
+            }
         }
 
         val opened = HashMap<File, List<VaultEntry>>()
@@ -113,11 +121,13 @@ class VaultIndex(
         aside.asReversed().forEach { f -> opened[f].orEmpty().forEach { if (it.id in stored) byId.putIfAbsent(it.id, it) } }
         current.forEach { byId.remove(it.id) }
         var list = byId.values + current
-        if (certain && opened.size < all.size) list = found(stored - list.mapTo(HashSet()) { it.id }) + list
-        val closed = if (opened.size < all.size) (stored - list.mapTo(HashSet()) { it.id }).size else 0
+        // Photos in no list: from a list that is damaged, or from an add that was cut off before it was listed. Not while a
+        // list may still open later: that one knows their names.
+        if (certain || opened.size == all.size) list = found(stored - list.mapTo(HashSet()) { it.id }) + list
+        val closed = (stored - list.mapTo(HashSet()) { it.id }).size
 
         // The key works but opens neither the list nor any photo: they were made with another key.
-        if (main !in opened && list.isEmpty() && closed > 0) return Loaded(VaultState.Lost, emptyList(), closed)
+        if (opened.size < all.size && main !in opened && list.isEmpty() && closed > 0) return Loaded(VaultState.Lost, emptyList(), closed)
 
         val unread = main != null && main !in opened
         if (list != current || main == legacyIndex || unread) {

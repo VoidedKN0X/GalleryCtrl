@@ -88,8 +88,8 @@
         <item quantity="other">%1$d photos et vidéos sont stockées dans le coffre.</item>
     </plurals>
     <plurals name="vault_some_closed">
-        <item quantity="one">%1$d autre élément ne peut pas être ouvert avec la clé de ce téléphone. Il reste stocké.</item>
-        <item quantity="other">%1$d autres éléments ne peuvent pas être ouverts avec la clé de ce téléphone. Ils restent stockés.</item>
+        <item quantity="one">%1$d autre élément ne peut pas être affiché. Il reste stocké.</item>
+        <item quantity="other">%1$d autres éléments ne peuvent pas être affichés. Ils restent stockés.</item>
     </plurals>
     <string name="vault_delete_failed">Impossible de supprimer cet élément. Il est toujours dans le coffre.</string>
     <string name="vault_hint">Chiffré avec une clé conservée dans le matériel sécurisé de ce téléphone. Touchez un élément pour l\'afficher, le restaurer ou le supprimer.</string>

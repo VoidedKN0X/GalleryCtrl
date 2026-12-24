@@ -75,6 +75,23 @@
     <!-- Vault -->
     <string name="vault_empty">Der Tresor ist leer</string>
     <string name="vault_body">Wähle Fotos oder Videos aus und tippe auf das Schloss, um sie hierher zu verschieben. Sie werden in GalleryCtrl verschlüsselt und aus deiner Mediathek entfernt, sodass andere Apps sie nicht sehen.</string>
+    <string name="vault_not_now">Deine Fotos sind noch da</string>
+    <string name="vault_not_now_body">Sie lassen sich aber gerade nicht öffnen: Dieses Smartphone erreicht den Schlüssel des Tresors nicht. Es wurde nichts gelöscht oder geändert, und bis der Tresor aufgeht, kann nichts hinzugefügt werden. Versuche es gleich noch einmal. Passiert das weiterhin, starte das Smartphone neu.</string>
+    <string name="vault_lost">Der Tresor lässt sich nicht mehr öffnen</string>
+    <string name="vault_lost_body">Dieses Smartphone kann den Schlüssel des Tresors nicht mehr verwenden. Das kann nach einem Update des Smartphones passieren. Deine Fotos und Videos sind noch gespeichert und es wurde nichts gelöscht, aber ohne diesen Schlüssel kann sie niemand öffnen. Ein späteres Update kann ihn zurückbringen.</string>
+    <string name="vault_trying">Einen Moment…</string>
+    <string name="vault_make_empty">Tresor leeren</string>
+    <string name="vault_make_empty_title">Tresor leeren?</string>
+    <string name="vault_make_empty_body">Das löscht alles im Tresor endgültig, auch wenn ein späteres Update den Schlüssel zurückgebracht hätte. Danach kannst du den Tresor wieder verwenden.</string>
+    <plurals name="vault_stored">
+        <item quantity="one">%1$d Foto oder Video ist im Tresor gespeichert.</item>
+        <item quantity="other">%1$d Fotos und Videos sind im Tresor gespeichert.</item>
+    </plurals>
+    <plurals name="vault_some_closed">
+        <item quantity="one">%1$d weiteres Element lässt sich mit dem Schlüssel dieses Smartphones nicht öffnen. Es bleibt gespeichert.</item>
+        <item quantity="other">%1$d weitere Elemente lassen sich mit dem Schlüssel dieses Smartphones nicht öffnen. Sie bleiben gespeichert.</item>
+    </plurals>
+    <string name="vault_delete_failed">Dieses Element konnte nicht gelöscht werden. Es ist noch im Tresor.</string>
     <string name="vault_hint">Verschlüsselt mit einem Schlüssel in der sicheren Hardware dieses Smartphones. Tippe auf ein Element, um es anzusehen, wiederherzustellen oder zu löschen.</string>
     <string name="vault_restore">In der Mediathek wiederherstellen</string>
     <string name="vault_delete">Löschen</string>

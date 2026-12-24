@@ -42,6 +42,7 @@ import com.vknxworks.galleryctrl.R
 import com.vknxworks.galleryctrl.container
 import com.vknxworks.galleryctrl.media.MediaItem
 import com.vknxworks.galleryctrl.media.StorageStats
+import com.vknxworks.galleryctrl.media.VaultState
 import com.vknxworks.galleryctrl.ui.components.MessageView
 import com.vknxworks.galleryctrl.ui.components.ScreenTopBar
 import com.vknxworks.galleryctrl.ui.components.SectionLabel
@@ -74,6 +75,7 @@ fun StorageScreen() {
     val items by c.media.items.collectAsStateWithLifecycle()
     val loading by c.media.loading.collectAsStateWithLifecycle()
     val vault by c.photoVault.entries.collectAsStateWithLifecycle()
+    val vaultState by c.photoVault.state.collectAsStateWithLifecycle()
     val stats by produceState<StorageStats?>(null, items) { value = withContext(Dispatchers.Default) { StorageStats.of(items) } }
     val space by produceState<Pair<Long, Long>?>(null) { value = withContext(Dispatchers.IO) { phoneSpace(context) } }
     fun size(bytes: Long) = Formatter.formatShortFileSize(context, bytes)
@@ -108,7 +110,7 @@ fun StorageScreen() {
                         StatRow(
                             { m ->
                                 val bytes = vault.sumOf { it.size }
-                                StatTile(stringResource(R.string.vault), size(bytes), m, pluralStringResource(R.plurals.storage_items, vault.size, vault.size))
+                                if (vaultState != VaultState.Ready) StatTile(stringResource(R.string.vault), "—", m) else StatTile(stringResource(R.string.vault), size(bytes), m, pluralStringResource(R.plurals.storage_items, vault.size, vault.size))
                             },
                             { m ->
                                 val sp = space

@@ -15,6 +15,7 @@ import android.os.ParcelFileDescriptor
 import android.os.ProxyFileDescriptorCallback
 import android.os.storage.StorageManager
 import android.provider.MediaStore
+import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.system.ErrnoException
@@ -34,20 +35,18 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
-import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.security.KeyStore
 import java.util.UUID
 import java.util.concurrent.Callable
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.CipherInputStream
-import javax.crypto.CipherOutputStream
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
@@ -71,6 +70,7 @@ data class VaultEntry(val id: String, val name: String, val mime: String, val da
  *   [VaultConversion]: never losing a file, and carrying on after being cut off. Until then they are read the old way.
  * - The list of what's in the vault (names, dates, sizes) is small and stays encrypted straight with the Keystore
  *   key (`index.bin`). An older plain `index.json` is converted, then overwritten and deleted, the first time.
+ *   [VaultIndex] looks after it: while it can't be opened, the vault says so and nothing in it is changed.
  * - Photos are decrypted in memory only. Old-format videos that haven't been converted yet still need a decrypted
  *   copy for the player, in `cacheDir/vault`, overwritten and deleted when you leave the vault, when the app locks,
  *   and at the next start.
@@ -78,12 +78,19 @@ data class VaultEntry(val id: String, val name: String, val mime: String, val da
  */
 class Vault(private val context: Context, private val scope: CoroutineScope) {
     private val dir = File(context.filesDir, "vault")
-    private val index = File(dir, "index.bin")
-    private val legacyIndex = File(dir, "index.json")
     private val cache: File get() = File(context.cacheDir, "vault")
-    private val json = Json { ignoreUnknownKeys = true }
     private val _entries = MutableStateFlow<List<VaultEntry>>(emptyList())
     val entries: StateFlow<List<VaultEntry>> = _entries.asStateFlow()
+
+    private val _state = MutableStateFlow(VaultState.Loading)
+
+    /** Whether the list of what is in the vault could be opened. Unless it is [VaultState.Ready], [entries] is empty. */
+    val state: StateFlow<VaultState> = _state.asStateFlow()
+
+    private val _closed = MutableStateFlow(0)
+
+    /** Photos and videos that are stored in the vault but can't be shown. */
+    val closed: StateFlow<Int> = _closed.asStateFlow()
 
     private val _converting = MutableStateFlow(0)
 
@@ -122,9 +129,9 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
     @Volatile var viewing = false
 
     /** The Keystore key wraps and unwraps every file's own key. */
-    private val wrapper = object : KeyWrapper {
+    private val wrapper: KeyWrapper = object : KeyWrapper {
         override fun wrap(key: ByteArray): ByteArray {
-            val cipher = Cipher.getInstance(GCM).apply { init(Cipher.ENCRYPT_MODE, key()) }
+            val cipher = Cipher.getInstance(GCM).apply { init(Cipher.ENCRYPT_MODE, key(mayMake = index.mayMakeKey())) }
             val iv = cipher.iv
             return byteArrayOf(iv.size.toByte()) + iv + cipher.doFinal(key)
         }
@@ -137,6 +144,28 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
         }
     }
 
+    /** The list, sealed straight with the Keystore key: the length of the IV, the IV, then AES-GCM. */
+    private val index: VaultIndex = VaultIndex(
+        dir,
+        object : VaultKey {
+            override fun encrypt(plain: ByteArray, mayMake: Boolean): ByteArray {
+                val cipher = Cipher.getInstance(GCM).apply { init(Cipher.ENCRYPT_MODE, key(mayMake)) }
+                return byteArrayOf(cipher.iv.size.toByte()) + cipher.iv + cipher.doFinal(plain)
+            }
+
+            override fun decrypt(sealed: ByteArray): ByteArray {
+                val n = sealed.firstOrNull()?.toInt() ?: 0
+                if (n !in 12..16 || sealed.size < 1 + n + 16) throw AEADBadTagException("not whole")
+                val cipher = Cipher.getInstance(GCM).apply { init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, sealed, 1, n)) }
+                return cipher.doFinal(sealed, 1 + n, sealed.size - 1 - n)
+            }
+
+            override fun exists(): Boolean = findKey() != null
+        },
+        wrapper,
+        bootCount = { runCatching { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT) }.getOrDefault(-1) },
+    )
+
     /** Runs the read callbacks of video streams handed to the player (see [openStream]). */
     private val streamHandler: Handler by lazy { Handler(HandlerThread("vault-stream").apply { start() }.looper) }
 
@@ -145,42 +174,37 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
             dir.mkdirs()
             // Plaintext left behind if the app was closed while an old-format video was open.
             cache.wipe()
-            _entries.value = mutex.withLock {
-                // Half-written files from an add or thumbnail that was cut off. (A cut-off conversion cleans up its own.)
-                dir.listFiles()?.filter { it.name.endsWith(".thumb.tmp") || (it.name.endsWith(".gcv.tmp") && !isConverting(it)) }?.forEach { it.delete() }
-                load()
-            }
+            mutex.withLock { load() }
             loaded.complete(Unit)
             convertOldFiles()
         }
     }
 
+    /** Tries again to open a list that couldn't be opened. Changes nothing when it still can't. */
+    suspend fun retry() = withContext(Dispatchers.IO) {
+        loaded.await()
+        val opened = mutex.withLock { if (_state.value == VaultState.Ready) false else { load(); _state.value == VaultState.Ready } }
+        if (opened) scope.launch(Dispatchers.IO) { convertOldFiles() }
+    }
+
+    /** Call with [mutex] held. */
+    private fun load() {
+        val now = index.load()
+        if (now.state == VaultState.Ready) {
+            // Half-written files from an add or thumbnail that was cut off. (A cut-off conversion cleans up its own.)
+            dir.listFiles()?.filter { it.name.endsWith(".thumb.tmp") || (it.name.endsWith(".gcv.tmp") && !isConverting(it)) }?.forEach { it.delete() }
+        }
+        _entries.value = now.entries
+        _closed.value = now.closed
+        _state.value = now.state
+    }
+
     /** A leftover `<id>.gcv.tmp` next to an old `<id>.bin`: a cut-off conversion, which [VaultConversion] redoes. */
     private fun isConverting(tmp: File): Boolean = File(dir, tmp.name.removeSuffix(".gcv.tmp") + ".bin").exists()
 
-    private fun load(): List<VaultEntry> {
-        if (index.exists()) {
-            val list = runCatching { json.decodeFromString<List<VaultEntry>>(legacyDecrypt(index).use { it.readBytes() }.decodeToString()) }.getOrNull()
-            if (list != null) return list
-            // Never overwrite an index that can't be read right now: keep it aside.
-            index.renameTo(File(dir, "index.unreadable-${System.currentTimeMillis()}.bin"))
-        }
-        if (legacyIndex.exists()) {
-            val list = runCatching { json.decodeFromString<List<VaultEntry>>(legacyIndex.readText()) }.getOrNull()
-            if (list != null && runCatching { save(list) }.isSuccess) {
-                legacyIndex.wipe()
-                return list
-            }
-            return list.orEmpty()
-        }
-        return emptyList()
-    }
-
-    /** Writes the encrypted index (to a temporary file first, then renamed). Call with [mutex] held. */
-    private fun save(list: List<VaultEntry>) {
-        val tmp = File(dir, "index.bin.tmp")
-        legacyEncrypt(tmp) { it.write(json.encodeToString(list).encodeToByteArray()) }
-        if (!tmp.renameTo(index)) { index.delete(); tmp.renameTo(index) }
+    /** Writes the encrypted list. Call with [mutex] held. */
+    private fun save(list: List<VaultEntry>, between: () -> Unit = {}) {
+        index.save(list, between)
         _entries.value = list
     }
 
@@ -211,9 +235,14 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
         _unconverted.value = left
     }
 
-    private fun key(): SecretKey {
-        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (ks.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
+    /** The vault's key, or null when the secure storage says there is none. */
+    private fun findKey(): SecretKey? =
+        KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.getKey(ALIAS, null) as SecretKey?
+
+    private fun key(mayMake: Boolean = false): SecretKey {
+        findKey()?.let { return it }
+        // Making one takes the place of the old one for good, so never because it only wasn't found just now.
+        if (!mayMake) throw IOException("no vault key")
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         gen.init(
             KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
@@ -230,20 +259,9 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
         runCatching { KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(ALIAS) }
     }
 
-    /** The old format (and the index): one AES-GCM stream straight through the Keystore, which picks a new random IV. */
-    private fun legacyEncrypt(file: File, write: (OutputStream) -> Unit) {
-        val cipher = Cipher.getInstance(GCM).apply { init(Cipher.ENCRYPT_MODE, key()) }
-        val iv = cipher.iv
-        file.outputStream().use { raw ->
-            raw.write(iv.size)
-            raw.write(iv)
-            CipherOutputStream(raw, cipher).use(write)
-        }
-    }
-
     /**
      * The old format's plaintext. The Keystore only hands it out once the whole file has been read and its GCM tag
-     * checked, so this holds the whole file in memory: fine for the index, the reason old files are converted.
+     * checked, so this holds the whole file in memory: the reason old files are converted.
      */
     private fun legacyDecrypt(file: File): InputStream {
         val raw = file.inputStream().buffered()
@@ -290,8 +308,10 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
      * stored (delete those originals next). Runs to the end even if the screen that started it is gone.
      */
     suspend fun add(items: List<MediaItem>): List<MediaItem> = withContext(Dispatchers.IO) {
-        loaded.await()
+        retry()
         mutex.withLock {
+            // Without the list there is no place for them: they stay in the library.
+            if (_state.value != VaultState.Ready) return@withLock emptyList()
             val done = ArrayList<MediaItem>()
             val list = _entries.value.toMutableList()
             for (item in items) {
@@ -326,7 +346,8 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
      * even if the screen that started it is gone. Throws when the export can't be opened, read or stored.
      */
     suspend fun bringIn(uri: Uri, password: CharArray): ImportResult = withContext(Dispatchers.IO) {
-        loaded.await()
+        retry()
+        if (_state.value != VaultState.Ready) throw IOException("the vault isn't open")
         if (!_importing.compareAndSet(null, 0)) throw IOException("already running")
         try {
             val before = erased
@@ -539,20 +560,25 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
             context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
         }.isSuccess
         if (!ok) { runCatching { context.contentResolver.delete(uri, null, null) }; return@withContext false }
-        remove(entry)
+        // Not taken off the list: it stays in the vault only, as the message says.
+        if (!remove(entry)) { runCatching { context.contentResolver.delete(uri, null, null) }; return@withContext false }
         true
     }
 
-    /** Deletes one entry from the vault for good. */
-    suspend fun remove(entry: VaultEntry) = withContext(Dispatchers.IO) {
+    /** Deletes one entry from the vault for good. False, and nothing is deleted, when the list can't be written. */
+    suspend fun remove(entry: VaultEntry): Boolean = withContext(Dispatchers.IO) {
         loaded.await()
         mutex.withLock {
-            legacy(entry.id).delete()
-            chunked(entry.id).delete()
-            thumbFile(entry.id).delete()
-            plainCopy(entry).wipe()
-            thumbs.remove(entry.id)
-            save(_entries.value.filterNot { it.id == entry.id })
+            runCatching {
+                save(_entries.value.filterNot { it.id == entry.id }) {
+                    legacy(entry.id).delete()
+                    chunked(entry.id).delete()
+                    thumbFile(entry.id).delete()
+                }
+                plainCopy(entry).wipe()
+                thumbs.remove(entry.id)
+                // Once its files are gone it isn't in the vault any more, whatever happened after that.
+            }.isSuccess || (!chunked(entry.id).exists() && !legacy(entry.id).exists())
         }
     }
 
@@ -570,7 +596,7 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
             dir.listFiles()?.forEach { it.delete() }
             closeCache()
             deleteKey()
-            _entries.value = emptyList()
+            load()
             _converting.value = 0
             _unconverted.value = 0
         }

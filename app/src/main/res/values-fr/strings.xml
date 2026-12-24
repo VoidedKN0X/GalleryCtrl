@@ -75,6 +75,23 @@
     <!-- Vault -->
     <string name="vault_empty">Le coffre est vide</string>
     <string name="vault_body">Sélectionnez des photos ou vidéos et touchez le cadenas pour les déplacer ici. Elles sont chiffrées dans GalleryCtrl et retirées de votre bibliothèque, pour que les autres applis ne les voient pas.</string>
+    <string name="vault_not_now">Vos photos sont toujours là</string>
+    <string name="vault_not_now_body">Mais elles ne peuvent pas être ouvertes pour le moment : ce téléphone n\'accède pas à la clé du coffre. Rien n\'a été supprimé ni modifié, et rien ne peut être ajouté tant que le coffre ne s\'ouvre pas. Réessayez dans un instant. Si cela continue, redémarrez le téléphone.</string>
+    <string name="vault_lost">Le coffre ne peut plus être ouvert</string>
+    <string name="vault_lost_body">Ce téléphone ne peut plus utiliser la clé du coffre. Cela peut arriver après une mise à jour du téléphone. Vos photos et vidéos sont toujours stockées et rien n\'a été supprimé, mais sans cette clé, personne ne peut les ouvrir. Une prochaine mise à jour peut la rétablir.</string>
+    <string name="vault_trying">Un instant…</string>
+    <string name="vault_make_empty">Vider le coffre</string>
+    <string name="vault_make_empty_title">Vider le coffre ?</string>
+    <string name="vault_make_empty_body">Cela supprime définitivement tout le contenu du coffre, même si une prochaine mise à jour avait rétabli la clé. Vous pourrez ensuite réutiliser le coffre.</string>
+    <plurals name="vault_stored">
+        <item quantity="one">%1$d photo ou vidéo est stockée dans le coffre.</item>
+        <item quantity="other">%1$d photos et vidéos sont stockées dans le coffre.</item>
+    </plurals>
+    <plurals name="vault_some_closed">
+        <item quantity="one">%1$d autre élément ne peut pas être ouvert avec la clé de ce téléphone. Il reste stocké.</item>
+        <item quantity="other">%1$d autres éléments ne peuvent pas être ouverts avec la clé de ce téléphone. Ils restent stockés.</item>
+    </plurals>
+    <string name="vault_delete_failed">Impossible de supprimer cet élément. Il est toujours dans le coffre.</string>
     <string name="vault_hint">Chiffré avec une clé conservée dans le matériel sécurisé de ce téléphone. Touchez un élément pour l\'afficher, le restaurer ou le supprimer.</string>
     <string name="vault_restore">Restaurer dans la bibliothèque</string>
     <string name="vault_delete">Supprimer</string>

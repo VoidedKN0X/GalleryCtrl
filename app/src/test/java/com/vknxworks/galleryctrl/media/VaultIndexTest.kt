@@ -1,0 +1,265 @@
+package com.vknxworks.galleryctrl.media
+
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.io.IOException
+import java.security.SecureRandom
+import java.util.UUID
+import javax.crypto.AEADBadTagException
+import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
+
+/** A list that can't be opened: nothing may be lost, replaced or shown as empty because of it. */
+class VaultIndexTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private lateinit var dir: File
+    private val phone = Phone()
+
+    /** The phone's secure storage, which fails on demand. */
+    private class Phone : VaultKey, KeyWrapper {
+        var key: ByteArray? = ByteArray(32).also(SecureRandom()::nextBytes)
+        var failures = 0
+        var missing = 0
+        var asked = 0
+        var failOn = emptySet<Int>()
+        var made = 0
+        var boot = 7
+
+        private fun find(): ByteArray? {
+            if (++asked in failOn) throw IOException("no answer")
+            if (failures > 0) { failures--; throw IOException("no answer") }
+            if (missing > 0) { missing--; return null }
+            return key
+        }
+
+        private fun crypt(mode: Int, k: ByteArray, iv: ByteArray, data: ByteArray) = Cipher.getInstance("AES/GCM/NoPadding").run {
+            init(mode, SecretKeySpec(k, "AES"), GCMParameterSpec(128, iv))
+            doFinal(data)
+        }
+
+        override fun encrypt(plain: ByteArray, mayMake: Boolean): ByteArray {
+            val k = find() ?: if (mayMake) ByteArray(32).also(SecureRandom()::nextBytes).also { key = it; made++ } else throw IOException("no key")
+            val iv = ByteArray(12).also(SecureRandom()::nextBytes)
+            return iv + crypt(Cipher.ENCRYPT_MODE, k, iv, plain)
+        }
+
+        override fun decrypt(sealed: ByteArray): ByteArray {
+            if (sealed.size < 28) throw AEADBadTagException()
+            return crypt(Cipher.DECRYPT_MODE, find() ?: throw IOException("no key"), sealed.copyOf(12), sealed.copyOfRange(12, sealed.size))
+        }
+
+        override fun exists() = find() != null
+        override fun wrap(key: ByteArray) = encrypt(key, false)
+        override fun unwrap(wrapped: ByteArray) = decrypt(wrapped)
+    }
+
+    private fun index() = VaultIndex(dir, phone, phone, { phone.boot }, pause = {})
+
+    private fun photo(name: String): VaultEntry {
+        val id = UUID.randomUUID().toString()
+        VaultFormat.writeFile(File(dir, "$id.gcv"), phone) { it.write(name.toByteArray()) }
+        return VaultEntry(id, name, "image/jpeg", 1, name.length.toLong(), 0, 0)
+    }
+
+    private fun saved(vararg entries: VaultEntry) = index().run { load(); save(entries.toList()) }
+    private fun files() = dir.listFiles()!!.filter { it.name != "key.failing" }.associate { it.name to it.readBytes().contentHashCode() }
+    private fun aside(time: Long) = File(dir, "index.unreadable-$time.bin")
+    private val main get() = File(dir, "index.bin")
+
+    @Before fun setUp() { dir = tmp.newFolder("vault") }
+
+    @Test fun `one failure at the start is asked again and changes nothing`() {
+        val a = photo("a"); saved(a)
+        val before = files()
+        phone.failures = 1
+        val l = index().load()
+        assertEquals(VaultState.Ready, l.state)
+        assertEquals(listOf(a), l.entries)
+        assertEquals(before, files())
+    }
+
+    @Test fun `the storage saying once that there is no key changes nothing and makes no key`() {
+        val a = photo("a"); saved(a)
+        val before = files()
+        phone.missing = 1
+        assertEquals(listOf(a), index().load().entries)
+        assertEquals(0, phone.made)
+        assertEquals(before, files())
+    }
+
+    @Test fun `while it fails nothing is written, and it opens again by itself later`() {
+        val a = photo("a"); saved(a)
+        val before = files()
+        val index = index()
+        phone.failures = 1000
+        val l = index.load()
+        assertEquals(VaultState.NotNow, l.state)
+        assertEquals(1, l.closed)
+        assertTrue(runCatching { index.save(emptyList()) }.isFailure)
+        assertEquals(VaultState.NotNow, index.load().state)
+        assertEquals(before, files())
+        phone.failures = 0
+        assertEquals(listOf(a), index.load().entries)
+        assertEquals(before, files())
+        assertFalse(File(dir, "key.failing").exists())
+    }
+
+    @Test fun `failing again right after the key was found to work doesn't make the list damaged`() {
+        val a = photo("a"); saved(a)
+        val before = files()
+        // Three tries for the list, three questions about the key itself, three more for the list.
+        phone.asked = 0
+        phone.failOn = setOf(1, 2, 3, 7, 8, 9)
+        assertEquals(VaultState.NotNow, index().load().state)
+        assertEquals(before, files())
+        assertEquals(listOf(a), index().load().entries)
+    }
+
+    @Test fun `failing also after a restart of the phone counts as lost, and still nothing is touched`() {
+        saved(photo("a"))
+        val before = files()
+        phone.failures = 1000
+        assertEquals(VaultState.NotNow, index().load().state)
+        phone.boot++
+        assertEquals(VaultState.Lost, index().load().state)
+        assertEquals(before, files())
+        phone.failures = 0
+        assertEquals(1, index().load().entries.size)
+    }
+
+    @Test fun `a key that is really gone is said, never replaced`() {
+        saved(photo("a"), photo("b"))
+        val before = files()
+        val old = phone.key
+        phone.key = null
+        val l = index().load()
+        assertEquals(VaultState.Lost, l.state)
+        assertEquals(2, l.closed)
+        assertFalse(index().mayMakeKey())
+        assertEquals(0, phone.made)
+        assertEquals(before, files())
+        phone.key = old
+        assertEquals(2, index().load().entries.size)
+    }
+
+    @Test fun `a key replaced by another one is lost, not an empty vault`() {
+        saved(photo("a"))
+        val before = files()
+        phone.key = ByteArray(32) { 5 }
+        val l = index().load()
+        assertEquals(VaultState.Lost, l.state)
+        assertEquals(1, l.closed)
+        assertEquals(before, files())
+    }
+
+    @Test fun `a list put aside by an older version comes back`() {
+        val a = photo("a"); saved(a)
+        main.renameTo(aside(5))
+        assertEquals(listOf(a), index().load().entries)
+        assertEquals(listOf(a), index().load().entries)
+        assertFalse(aside(5).exists())
+        assertTrue(main.exists())
+    }
+
+    @Test fun `it is merged with a newer list, nothing doubled, and nothing deleted comes back`() {
+        val a = photo("a"); val b = photo("b"); val gone = photo("gone")
+        saved(a, b, gone)
+        main.copyTo(aside(5))
+        main.renameTo(aside(6))
+        val c = photo("c")
+        phone.run { main.writeBytes(encrypt(kotlinx.serialization.json.Json.encodeToString(listOf(b.copy(name = "newer"), c)).encodeToByteArray(), false)) }
+        File(dir, "${gone.id}.gcv").delete()
+        val l = index().load()
+        assertEquals(listOf("a", "newer", "c"), l.entries.map { it.name })
+        assertEquals(l.entries, index().load().entries)
+        assertFalse(aside(5).exists() || aside(6).exists())
+    }
+
+    @Test fun `a list put aside that doesn't open yet stays, also when the newer one opens`() {
+        val a = photo("a"); saved(a)
+        main.renameTo(aside(5))
+        phone.failures = 1000
+        val before = files()
+        assertEquals(VaultState.NotNow, index().load().state)
+        assertEquals(before, files())
+        phone.failures = 0
+        assertEquals(listOf(a), index().load().entries)
+    }
+
+    @Test fun `photos from another key stay stored and are counted, next to newer ones that open`() {
+        saved(photo("old"))
+        main.renameTo(aside(5))
+        phone.key = ByteArray(32) { 5 }
+        val b = photo("b")
+        phone.run { main.writeBytes(encrypt(kotlinx.serialization.json.Json.encodeToString(listOf(b)).encodeToByteArray(), false)) }
+        val before = files()
+        val l = index().load()
+        assertEquals(VaultState.Ready, l.state)
+        assertEquals(listOf(b), l.entries)
+        assertEquals(1, l.closed)
+        assertEquals(before, files())
+    }
+
+    @Test fun `a damaged list is made again from the photos themselves, and the damaged one is kept`() {
+        val png = photo("\u0000PNG rest"); val b = photo("b"); saved(png, b)
+        val broken = main.readBytes().also { it[20] = (it[20] + 1).toByte() }
+        main.writeBytes(broken)
+        val l = index().load()
+        assertEquals(VaultState.Ready, l.state)
+        assertEquals(setOf(png.id, b.id), l.entries.map { it.id }.toSet())
+        assertEquals("image/png", l.entries.first { it.id == png.id }.mime)
+        assertArrayEquals(broken, dir.listFiles()!!.single { it.name.startsWith("index.unreadable-") }.readBytes())
+        assertEquals(2, index().load().entries.size)
+    }
+
+    @Test fun `a photo without a place in the list is never deleted`() {
+        val a = photo("a"); saved(a)
+        val stray = photo("stray")
+        val index = index()
+        index.load()
+        index.save(emptyList())
+        index.load()
+        assertTrue(File(dir, "${stray.id}.gcv").exists())
+        assertTrue(File(dir, "${a.id}.gcv").exists())
+    }
+
+    @Test fun `a list that can't be written leaves the old one, and nothing is deleted`() {
+        val a = photo("a"); saved(a)
+        val before = files()
+        val index = index()
+        index.load()
+        phone.failures = 1000
+        var deleted = false
+        assertTrue(runCatching { index.save(emptyList()) { deleted = true } }.isFailure)
+        assertFalse(deleted)
+        phone.failures = 0
+        assertEquals(before, files())
+    }
+
+    @Test fun `an empty vault makes its key at the first photo only`() {
+        phone.key = null
+        val index = index()
+        assertEquals(VaultState.Ready, index.load().state)
+        assertEquals(0, phone.made)
+        assertTrue(index.mayMakeKey())
+        index.save(emptyList())
+        assertEquals(1, phone.made)
+        assertFalse(index.mayMakeKey())
+    }
+
+    @Test fun `the plain list of the first versions is still taken over`() {
+        val a = photo("a")
+        File(dir, "index.json").writeText(kotlinx.serialization.json.Json.encodeToString(listOf(a)))
+        assertEquals(listOf(a), index().load().entries)
+        assertFalse(File(dir, "index.json").exists())
+        assertEquals(listOf(a), index().load().entries)
+    }
+}

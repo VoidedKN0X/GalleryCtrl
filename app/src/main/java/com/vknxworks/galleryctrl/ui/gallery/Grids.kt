@@ -73,6 +73,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -108,6 +109,7 @@ import com.vknxworks.galleryctrl.media.MediaRequests
 import com.vknxworks.galleryctrl.media.OnThisDay
 import com.vknxworks.galleryctrl.media.Sharing
 import com.vknxworks.galleryctrl.media.VaultEntry
+import com.vknxworks.galleryctrl.media.VaultState
 import com.vknxworks.galleryctrl.ui.common.hasPermission
 import com.vknxworks.galleryctrl.ui.lock.VaultLock
 import com.vknxworks.galleryctrl.ui.lock.VaultPinScreen
@@ -581,6 +583,7 @@ fun AlbumsScreen() {
     MediaAccess { _, _ ->
         val items = c.visible.collectAsStateWithLifecycle().value.items
         val vault by c.photoVault.entries.collectAsStateWithLifecycle()
+        val vaultState by c.photoVault.state.collectAsStateWithLifecycle()
         val settings by c.settings.settings.collectAsStateWithLifecycle()
         val pinned = settings.pinnedAlbums
         val albums = rememberComputed(AlbumsMemo, items, pinned) { pinnedFirst(c.media.albums(items), pinned) }
@@ -597,7 +600,7 @@ fun AlbumsScreen() {
                     Column(Modifier.padding(horizontal = 6.dp)) {
                         CollectionRow(Icons.Outlined.Favorite, stringResource(R.string.favorites), items.count { it.favorite }) { nav.navigate(AlbumRoute("favorites")) }
                         CollectionRow(Icons.Outlined.Videocam, stringResource(R.string.videos), items.count { it.isVideo }) { nav.navigate(AlbumRoute("videos")) }
-                        CollectionRow(Icons.Outlined.Lock, stringResource(R.string.vault), vault.size) { nav.navigate(VaultRoute) }
+                        CollectionRow(Icons.Outlined.Lock, stringResource(R.string.vault), vault.size.takeIf { vaultState == VaultState.Ready }) { nav.navigate(VaultRoute) }
                         CollectionRow(Icons.Outlined.ContentCopy, stringResource(R.string.duplicates), null) { nav.navigate(DuplicatesRoute) }
                         CollectionRow(Icons.Outlined.History, stringResource(R.string.on_this_day_title), null) { nav.navigate(OnThisDayRoute) }
                         CollectionRow(Icons.Outlined.PieChart, stringResource(R.string.storage_title), null) { nav.navigate(StorageRoute) }
@@ -814,11 +817,55 @@ fun VaultGate() {
     }
 }
 
+/** The vault when its list can't be opened: says that everything is still there, and never looks empty. */
+@Composable
+private fun ClosedVault(lost: Boolean, count: Int) {
+    val c = LocalContext.current.container
+    var trying by remember { mutableStateOf(false) }
+    var emptying by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        ScreenTopBar(stringResource(R.string.vault))
+        MessageView(
+            Icons.Outlined.Lock,
+            stringResource(if (lost) R.string.vault_lost else R.string.vault_not_now),
+            stringResource(if (lost) R.string.vault_lost_body else R.string.vault_not_now_body) +
+                if (count > 0) "\n\n" + pluralStringResource(R.plurals.vault_stored, count, count) else "",
+            Modifier.weight(1f),
+            actionLabel = stringResource(if (trying) R.string.vault_trying else R.string.lock_try_again),
+            onAction = {
+                if (!trying) {
+                    trying = true
+                    c.appScope.launch {
+                        c.photoVault.retry()
+                        trying = false
+                    }
+                }
+            },
+        )
+        if (lost) {
+            TextButton(onClick = { emptying = true }, Modifier.align(Alignment.CenterHorizontally).navigationBarsPadding().padding(bottom = 8.dp)) {
+                Text(stringResource(R.string.vault_make_empty), color = CtrlColors.Error)
+            }
+        }
+    }
+    if (emptying) {
+        com.vknxworks.galleryctrl.ui.components.ConfirmDialog(
+            stringResource(R.string.vault_make_empty_title), stringResource(R.string.vault_make_empty_body), stringResource(R.string.vault_make_empty),
+            onDismiss = { emptying = false },
+        ) {
+            emptying = false
+            c.appScope.launch { c.photoVault.deleteAll() }
+        }
+    }
+}
+
 @Composable
 private fun VaultScreen() {
     val context = LocalContext.current
     val c = context.container
     val entries by c.photoVault.entries.collectAsStateWithLifecycle()
+    val state by c.photoVault.state.collectAsStateWithLifecycle()
+    val closed by c.photoVault.closed.collectAsStateWithLifecycle()
     val converting by c.photoVault.converting.collectAsStateWithLifecycle()
     val unconverted by c.photoVault.unconverted.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf<VaultEntry?>(null) }
@@ -832,10 +879,21 @@ private fun VaultScreen() {
             c.photoVault.closeCache()
         }
     }
+    // It may only have been away for a moment.
+    LaunchedEffect(Unit) { c.photoVault.retry() }
+    if (state == VaultState.NotNow || state == VaultState.Lost) {
+        ClosedVault(lost = state == VaultState.Lost, closed)
+        return
+    }
     Column(Modifier.fillMaxSize()) {
-        ScreenTopBar(stringResource(R.string.vault)) { VaultImportButton() }
+        ScreenTopBar(stringResource(R.string.vault)) { if (state == VaultState.Ready) VaultImportButton() }
         VaultImportProgress(Modifier.padding(horizontal = Gutter, vertical = 4.dp))
-        if (entries.isEmpty()) {
+        if (closed > 0) {
+            Text(pluralStringResource(R.plurals.vault_some_closed, closed, closed), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = Gutter, vertical = 4.dp))
+        }
+        if (state == VaultState.Loading) {
+            // Neither empty nor closed: not known yet.
+        } else if (entries.isEmpty()) {
             MessageView(Icons.Outlined.Lock, stringResource(R.string.vault_empty), stringResource(R.string.vault_body))
         } else {
             Text(stringResource(R.string.vault_hint), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = Gutter, vertical = 4.dp))
@@ -883,7 +941,13 @@ private fun VaultScreen() {
         com.vknxworks.galleryctrl.ui.components.ConfirmDialog(
             stringResource(R.string.vault_delete_title), stringResource(R.string.vault_delete_body), stringResource(R.string.vault_delete),
             onDismiss = { confirmDelete = null },
-        ) { c.appScope.launch { c.photoVault.remove(e) }; confirmDelete = null; open = null }
+        ) {
+            c.appScope.launch {
+                if (!c.photoVault.remove(e)) Toast.makeText(context, R.string.vault_delete_failed, Toast.LENGTH_LONG).show()
+            }
+            confirmDelete = null
+            open = null
+        }
     }
 }
 

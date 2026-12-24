@@ -75,6 +75,23 @@
     <!-- Vault -->
     <string name="vault_empty">The vault is empty</string>
     <string name="vault_body">Select photos or videos and tap the lock to move them here. They\'re encrypted inside GalleryCtrl and removed from your library, so other apps can\'t see them.</string>
+    <string name="vault_not_now">Your photos are still here</string>
+    <string name="vault_not_now_body">But they can\'t be opened right now: this phone can\'t reach the vault\'s key. Nothing was deleted or changed, and nothing can be added until the vault opens. Try again in a moment. If this keeps happening, restart the phone.</string>
+    <string name="vault_lost">The vault can\'t be opened any more</string>
+    <string name="vault_lost_body">This phone can\'t use the vault\'s key any more. That can happen after a phone update. Your photos and videos are still stored and nothing was deleted, but without that key nobody can open them. A later phone update may bring it back.</string>
+    <string name="vault_trying">One moment…</string>
+    <string name="vault_make_empty">Empty the vault</string>
+    <string name="vault_make_empty_title">Empty the vault?</string>
+    <string name="vault_make_empty_body">This deletes everything in the vault for good, also if a later phone update would have brought the key back. After that you can use the vault again.</string>
+    <plurals name="vault_stored">
+        <item quantity="one">%1$d photo or video is stored in the vault.</item>
+        <item quantity="other">%1$d photos and videos are stored in the vault.</item>
+    </plurals>
+    <plurals name="vault_some_closed">
+        <item quantity="one">%1$d more can\'t be opened with this phone\'s key. It stays stored.</item>
+        <item quantity="other">%1$d more can\'t be opened with this phone\'s key. They stay stored.</item>
+    </plurals>
+    <string name="vault_delete_failed">Couldn\'t delete this item. It\'s still in the vault.</string>
     <string name="vault_hint">Encrypted with a key in this phone\'s secure hardware. Tap an item to view, restore or delete it.</string>
     <string name="vault_restore">Restore to library</string>
     <string name="vault_delete">Delete</string>

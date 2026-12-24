@@ -75,6 +75,23 @@
     <!-- Vault -->
     <string name="vault_empty">De kluis is leeg</string>
     <string name="vault_body">Selecteer foto\'s of video\'s en tik op het slot om ze hierheen te verplaatsen. Ze worden versleuteld in GalleryCtrl en uit je bibliotheek gehaald, zodat andere apps ze niet zien.</string>
+    <string name="vault_not_now">Je foto\'s zijn er nog</string>
+    <string name="vault_not_now_body">Maar ze kunnen nu niet geopend worden: deze telefoon kan niet bij de sleutel van de kluis. Er is niets gewist of gewijzigd, en er kan niets bij tot de kluis opengaat. Probeer het zo meteen opnieuw. Blijft dit gebeuren, herstart dan de telefoon.</string>
+    <string name="vault_lost">De kluis kan niet meer geopend worden</string>
+    <string name="vault_lost_body">Deze telefoon kan de sleutel van de kluis niet meer gebruiken. Dat kan gebeuren na een update van de telefoon. Je foto\'s en video\'s staan er nog en er is niets gewist, maar zonder die sleutel kan niemand ze openen. Een latere update van de telefoon kan de sleutel terugbrengen.</string>
+    <string name="vault_trying">Even geduld…</string>
+    <string name="vault_make_empty">Kluis leegmaken</string>
+    <string name="vault_make_empty_title">Kluis leegmaken?</string>
+    <string name="vault_make_empty_body">Dit wist alles in de kluis voorgoed, ook als een latere update van de telefoon de sleutel had teruggebracht. Daarna kun je de kluis weer gebruiken.</string>
+    <plurals name="vault_stored">
+        <item quantity="one">Er staat %1$d foto of video in de kluis.</item>
+        <item quantity="other">Er staan %1$d foto\'s en video\'s in de kluis.</item>
+    </plurals>
+    <plurals name="vault_some_closed">
+        <item quantity="one">Nog %1$d item kan niet geopend worden met de sleutel van deze telefoon. Het blijft bewaard.</item>
+        <item quantity="other">Nog %1$d items kunnen niet geopend worden met de sleutel van deze telefoon. Ze blijven bewaard.</item>
+    </plurals>
+    <string name="vault_delete_failed">Dit item kon niet verwijderd worden. Het zit nog in de kluis.</string>
     <string name="vault_hint">Versleuteld met een sleutel in de beveiligde hardware van deze telefoon. Tik op een item om het te bekijken, terug te zetten of te verwijderen.</string>
     <string name="vault_restore">Terugzetten in de bibliotheek</string>
     <string name="vault_delete">Verwijderen</string>

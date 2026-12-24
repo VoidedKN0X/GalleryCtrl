@@ -244,6 +244,20 @@ class VaultIndexTest {
         assertEquals(before, files())
     }
 
+    @Test fun `ended while the list is being saved, the old list still counts`() {
+        val a = photo("a"); val b = photo("b"); saved(a, b)
+        val before = files()
+        val index = index()
+        index.load()
+        // The app ends with the new list written next to the old one, whole or half.
+        assertTrue(runCatching { index.save(listOf(a)) { throw InterruptedException() } }.isFailure)
+        assertEquals(before, files())
+        for (left in listOf(byteArrayOf(1, 2, 3), main.readBytes())) {
+            File(dir, "index.bin.tmp").writeBytes(left)
+            assertEquals(listOf(a, b), index().load().entries)
+        }
+    }
+
     @Test fun `an empty vault makes its key at the first photo only`() {
         phone.key = null
         val index = index()

@@ -57,6 +57,7 @@
     <string name="lock_renew_intro_reset">Choisissez un code d\'au moins %1$d chiffres ; le même qu\'avant convient. Tout ce qui est dans GalleryCtrl reste.</string>
     <string name="lock_reset_keep">Réinitialiser, tout garder</string>
     <string name="lock_reset_keep_body">Tout ce qui est dans GalleryCtrl reste. Seul le déverrouillage par empreinte est perdu : réactivez-le dans Paramètres. Ensuite, vous choisissez un nouveau code. Vous confirmerez d\'abord avec le verrouillage de l\'écran de votre téléphone.</string>
+    <string name="lock_reset_keep_prompt_subtitle">Utilisez le verrouillage d\'écran de votre téléphone pour confirmer votre identité. Le coffre reste.</string>
     <string name="lock_reset_keep_confirm">Réinitialiser</string>
     <string name="lock_too_many">Trop de tentatives. Réessayez dans %1$d s</string>
     <string name="lock_forgot">Code oublié ?</string>

@@ -54,6 +54,7 @@
     <string name="lock_renew_intro_reset">Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag. Alles in GalleryCtrl blijft.</string>
     <string name="lock_reset_keep">Vergrendeling opnieuw instellen, alles houden</string>
     <string name="lock_reset_keep_body">Alles in GalleryCtrl blijft. Alleen ontgrendelen met je vingerafdruk gaat verloren: zet het weer aan bij Instellingen. Daarna kies je een nieuwe pincode. Je bevestigt eerst met de schermvergrendeling van je telefoon.</string>
+    <string name="lock_reset_keep_prompt_subtitle">Bevestig met de schermvergrendeling van je telefoon dat jij het bent. De kluis blijft.</string>
     <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
     <string name="lock_too_many">Te veel pogingen. Probeer opnieuw over %1$d s</string>
     <string name="lock_forgot">Pincode vergeten?</string>

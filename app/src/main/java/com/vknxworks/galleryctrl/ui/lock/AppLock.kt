@@ -278,7 +278,7 @@ object AppLock {
      * app lock (and deleting the vault) isn't open to anyone who picks up the unlocked phone. [onResult] gets null
      * when confirmed, or an error message; cancelling calls [onCancel] instead.
      */
-    fun screenLockAuthenticate(activity: Activity, onCancel: () -> Unit, onResult: (String?) -> Unit) {
+    fun screenLockAuthenticate(activity: Activity, onCancel: () -> Unit, keepsVault: Boolean = false, onResult: (String?) -> Unit) {
         if (activity.isFinishing || activity.isDestroyed) return
         // Replaces a prompt that is still marked as open; its late answer (if any) is ignored.
         promptSignal?.let { runCatching { it.cancel() } }
@@ -294,7 +294,7 @@ object AppLock {
         try {
             val prompt = BiometricPrompt.Builder(activity)
                 .setTitle(activity.getString(R.string.lock_reset_prompt_title))
-                .setSubtitle(activity.getString(R.string.lock_reset_prompt_subtitle))
+                .setSubtitle(activity.getString(if (keepsVault) R.string.lock_reset_keep_prompt_subtitle else R.string.lock_reset_prompt_subtitle))
                 .setAllowedAuthenticators(
                     BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL,
                 )
@@ -653,7 +653,7 @@ private fun PinLockScreen(forVault: Boolean = false, onCancel: () -> Unit = {}) 
             val a = activity
             // Only the phone's owner may do this. The screen lock may have been taken off meanwhile; then nobody confirms it.
             if (a != null && AppLock.screenLockSet(context)) {
-                AppLock.screenLockAuthenticate(a, onCancel = {}) { error ->
+                AppLock.screenLockAuthenticate(a, onCancel = {}, keepsVault = true) { error ->
                     if (error == null) AppLock.renewing = AppLock.Renew.RESET else message = error
                 }
             }

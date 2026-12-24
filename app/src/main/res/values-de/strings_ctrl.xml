@@ -57,6 +57,7 @@
     <string name="lock_renew_intro_reset">Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie bisher ist in Ordnung. Alles in GalleryCtrl bleibt.</string>
     <string name="lock_reset_keep">Sperre zurücksetzen, alles behalten</string>
     <string name="lock_reset_keep_body">Alles in GalleryCtrl bleibt. Nur das Entsperren mit Fingerabdruck geht verloren: Schalte es in den Einstellungen wieder ein. Danach wählst du eine neue PIN. Du bestätigst zuerst mit der Displaysperre deines Smartphones.</string>
+    <string name="lock_reset_keep_prompt_subtitle">Bestätige mit der Displaysperre deines Smartphones, dass du es bist. Der Tresor bleibt.</string>
     <string name="lock_reset_keep_confirm">Zurücksetzen</string>
     <string name="lock_too_many">Zu viele Versuche. Versuch es in %1$d s erneut</string>
     <string name="lock_forgot">PIN vergessen?</string>

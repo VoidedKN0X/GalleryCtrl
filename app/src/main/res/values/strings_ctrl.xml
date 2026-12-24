@@ -57,6 +57,7 @@
     <string name="lock_renew_intro_reset">Choose a PIN of at least %1$d digits; the same one as before is fine. Everything in GalleryCtrl stays.</string>
     <string name="lock_reset_keep">Reset the lock, keep everything</string>
     <string name="lock_reset_keep_body">Everything in GalleryCtrl stays. Only fingerprint unlock is lost: turn it on again in Settings. After this you choose a new PIN. You\'ll confirm with your phone\'s screen lock first.</string>
+    <string name="lock_reset_keep_prompt_subtitle">Use your phone\'s screen lock to confirm it\'s you. The vault stays.</string>
     <string name="lock_reset_keep_confirm">Reset the lock</string>
     <string name="lock_too_many">Too many tries. Try again in %1$d s</string>
     <string name="lock_forgot">Forgot PIN?</string>

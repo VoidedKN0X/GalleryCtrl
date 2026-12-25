@@ -116,6 +116,12 @@ class VaultIndex(
         openRest()
         if (opened.keys.any { it != legacyIndex }) failing.delete()
         var certain = false
+        if (opened.size < all.size && nothingStored()) {
+            // The vault was used and emptied again: such a list names nothing that is still there, and its key may be lost.
+            // It stays until the next photo is added, and doesn't stand in the way of that.
+            if (legacyIndex in opened) legacyIndex.wipe()
+            return Loaded(VaultState.Ready, emptyList())
+        }
         if (opened.size < all.size) {
             when (keyState()) {
                 KeyState.Works -> {
@@ -183,8 +189,14 @@ class VaultIndex(
         }
     }
 
-    /** A new key would shut out everything that was made with the old one: only for a vault with nothing in it. */
-    fun mayMakeKey(): Boolean = !index.exists() && setAside().isEmpty() && stored().isEmpty()
+    /**
+     * A new key would shut out everything that was made with the old one: only for a vault with nothing in it. A list
+     * alone is nothing: it only says what is in the files.
+     */
+    fun mayMakeKey(): Boolean = nothingStored()
+
+    /** Really no photos or videos: not when the folder itself can't be read. */
+    private fun nothingStored(): Boolean = dir.listFiles() != null && stored().isEmpty()
 
     private fun open(f: File): List<VaultEntry> {
         val raw = f.readBytes()

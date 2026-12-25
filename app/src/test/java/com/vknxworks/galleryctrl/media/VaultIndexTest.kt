@@ -33,10 +33,14 @@ class VaultIndexTest {
         var made = 0
         var boot = 7
 
+        /** The key is there, but can't be used any more. */
+        var dead = false
+
         private fun find(): ByteArray? {
             if (++asked in failOn) throw IOException("no answer")
             if (failures > 0) { failures--; throw IOException("no answer") }
             if (missing > 0) { missing--; return null }
+            if (dead) throw java.security.UnrecoverableKeyException()
             return key
         }
 
@@ -46,7 +50,7 @@ class VaultIndexTest {
         }
 
         override fun encrypt(plain: ByteArray, mayMake: Boolean): ByteArray {
-            val k = find() ?: if (mayMake) ByteArray(32).also(SecureRandom()::nextBytes).also { key = it; made++ } else throw IOException("no key")
+            val k = usableKey(mayMake, ::find, {}, { it is IOException }, { ByteArray(32).also(SecureRandom()::nextBytes).also { key = it; made++; dead = false } })
             val iv = ByteArray(12).also(SecureRandom()::nextBytes)
             return iv + crypt(Cipher.ENCRYPT_MODE, k, iv, plain)
         }
@@ -57,7 +61,8 @@ class VaultIndexTest {
         }
 
         override fun exists() = find() != null
-        override fun wrap(key: ByteArray) = encrypt(key, false)
+        var mayMake: () -> Boolean = { false }
+        override fun wrap(key: ByteArray) = encrypt(key, mayMake())
         override fun unwrap(wrapped: ByteArray) = decrypt(wrapped)
     }
 
@@ -318,9 +323,69 @@ class VaultIndexTest {
         assertEquals(VaultState.Ready, index.load().state)
         assertEquals(0, phone.made)
         assertTrue(index.mayMakeKey())
-        index.save(emptyList())
+        phone.mayMake = index::mayMakeKey
+        index.save(listOf(photo("a")))
         assertEquals(1, phone.made)
         assertFalse(index.mayMakeKey())
+        assertEquals(1, index().load().entries.size)
+    }
+
+    @Test fun `a vault that was emptied again is empty, also when its key is lost, and takes photos again`() {
+        val a = photo("a")
+        saved(a)
+        index().run { load(); save(emptyList()) { File(dir, "${a.id}.gcv").delete() } }
+        aside(5).writeBytes(main.readBytes())
+        phone.dead = true
+        val before = files()
+        val index = index()
+        val l = index.load()
+        assertEquals(VaultState.Ready, l.state)
+        assertEquals(0, l.closed)
+        assertEquals(before, files())
+        assertEquals(0, phone.made)
+        phone.mayMake = index::mayMakeKey
+        val b = photo("b")
+        assertEquals(1, phone.made)
+        assertFalse(index.mayMakeKey())
+        index.save(listOf(b))
+        assertEquals(1, phone.made)
+        assertEquals(listOf(b), index().load().entries)
+        // With a photo in it, a key that fails is never replaced.
+        phone.dead = true
+        assertEquals(VaultState.NotNow, index().load().state)
+        assertFalse(index().mayMakeKey())
+    }
+
+    @Test fun `an emptied vault keeps its key while the storage is only busy`() {
+        val a = photo("a")
+        saved(a)
+        index().run { load(); save(emptyList()) { File(dir, "${a.id}.gcv").delete() } }
+        val index = index()
+        phone.failures = 1000
+        assertEquals(VaultState.Ready, index.load().state)
+        phone.mayMake = index::mayMakeKey
+        assertTrue(runCatching { photo("b") }.isFailure)
+        assertEquals(0, phone.made)
+        phone.failures = 0
+        dir.listFiles()!!.filter { it.name.endsWith(".gcv") || it.name.endsWith(".tmp") }.forEach { it.delete() }
+        val b = photo("c")
+        index.save(listOf(b))
+        assertEquals(0, phone.made)
+        assertEquals(listOf(b), index().load().entries)
+    }
+
+    @Test fun `added to an emptied vault with a new key and cut off before the list was written, the photo is listed`() {
+        val a = photo("a")
+        saved(a)
+        index().run { load(); save(emptyList()) { File(dir, "${a.id}.gcv").delete() } }
+        phone.dead = true
+        val index = index()
+        index.load()
+        phone.mayMake = index::mayMakeKey
+        val b = photo("b")
+        val l = index().load()
+        assertEquals(VaultState.Ready, l.state)
+        assertEquals(listOf(b.id), l.entries.map { it.id })
     }
 
     @Test fun `a lost key only makes way for a new one while the vault is empty and the storage isn't busy`() {

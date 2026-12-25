@@ -112,7 +112,7 @@ class AppContainer(val context: Context) {
     /**
      * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so the vault
      * (the photos it protects) and the settings are deleted and the lock turned off. Your library isn't touched.
-     * False: the settings couldn't be deleted, and the lock stays on; it can be done again.
+     * False: the settings couldn't be deleted or the lock couldn't be turned off, and it stays on; it can be done again.
      */
     suspend fun forgetEverything(): Boolean {
         VaultLock.open = false
@@ -120,10 +120,10 @@ class AppContainer(val context: Context) {
         photoVault.deleteAll()
         try {
             settings.clear()
+            vault.disable()
         } catch (_: java.io.IOException) {
             return false
         }
-        vault.disable()
         AppLock.markUnlocked()
         return true
     }

@@ -388,6 +388,32 @@ class VaultIndexTest {
         assertEquals(listOf(b.id), l.entries.map { it.id })
     }
 
+    @Test fun `an add whose list can't be written leaves no copy, unless the original is gone`() {
+        val a = photo("a"); saved(a)
+        val index = index().apply { load() }
+        val before = files()
+        val b = photo("b"); val c = photo("c"); val d = photo("d")
+        File(dir, "${b.id}.thumb").writeText("t")
+        phone.failures = 1000
+        val asked = ArrayList<String>()
+        val failed = runCatching {
+            index.saveAdded(listOf(a, b, c, d), listOf(b.id, c.id, d.id)) { asked += it; if (it == d.id) throw IOException("can't be asked") else it == b.id }
+        }
+        assertTrue(failed.isFailure)
+        assertEquals(listOf(b.id, c.id, d.id), asked)
+        assertEquals(before.keys + "${c.id}.gcv" + "${d.id}.gcv", files().keys)
+        phone.failures = 0
+        // What may be the only one left is listed again from the file; the rest is as it was.
+        assertEquals(setOf(a.id, c.id, d.id), index().load().entries.map { it.id }.toSet())
+    }
+
+    @Test fun `an add whose list is written asks nothing and keeps everything`() {
+        val a = photo("a")
+        val index = index().apply { load() }
+        index.saveAdded(listOf(a), listOf(a.id)) { error("not asked") }
+        assertEquals(listOf(a), index().load().entries)
+    }
+
     @Test fun `a lost key only makes way for a new one while the vault is empty and the storage isn't busy`() {
         class Busy : Exception()
         fun key(mayMake: Boolean, old: String?, find: Exception? = null, use: Exception? = null) = runCatching {

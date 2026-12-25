@@ -321,7 +321,7 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
         mutex.withLock {
             // Without the list there is no place for them: they stay in the library.
             if (_state.value != VaultState.Ready) return@withLock emptyList()
-            val done = ArrayList<MediaItem>()
+            val done = LinkedHashMap<String, MediaItem>()
             val list = _entries.value.toMutableList()
             for (item in items) {
                 val id = UUID.randomUUID().toString()
@@ -338,15 +338,19 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
                         }
                     }
                     list += VaultEntry(id, item.name, item.mime, item.date, item.size, item.width, item.height)
-                    done += item
+                    done[id] = item
                 } else {
                     chunked(id).delete()
                 }
             }
-            if (done.isNotEmpty()) save(list)
-            done
+            if (done.isNotEmpty()) index.saveAdded(list, done.keys.toList()) { id -> isThere(done.getValue(id)) }
+            _entries.value = list
+            done.values.toList()
         }
     }
+
+    /** The original can be opened and has something in it. */
+    private fun isThere(item: MediaItem): Boolean = context.contentResolver.openInputStream(item.uri)?.use { it.read() >= 0 } ?: false
 
     /**
      * Adds what is in a vault export ([VaultExportReader]) to the vault. Each photo or video is encrypted again with

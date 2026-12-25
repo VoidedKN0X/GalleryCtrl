@@ -29,9 +29,13 @@ fun SettingsNotice(prefs: SafePrefs) {
     if (show) SettingsNotice(prefs::dismissNotice, prefs::tryAgain) { prefs.startOver() }
 }
 
-/** The same for settings that are kept in another way. [tryAgain]: true when they are there. [startOver] throws an IOException when it didn't work. */
+/**
+ * The same for settings that are kept in another way. [tryAgain]: true when they are there. [startOver] throws an IOException
+ * when it didn't work. [goOn]: the text of a button of its own for [onDismiss], when going on without the settings shows
+ * something; a tap outside and the back key then don't close this.
+ */
 @Composable
-fun SettingsNotice(onDismiss: () -> Unit, tryAgain: suspend () -> Boolean, startOver: suspend () -> Unit) {
+fun SettingsNotice(onDismiss: () -> Unit, tryAgain: suspend () -> Boolean, goOn: String? = null, startOver: suspend () -> Unit) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var sure by remember { mutableStateOf(false) }
@@ -52,7 +56,7 @@ fun SettingsNotice(onDismiss: () -> Unit, tryAgain: suspend () -> Boolean, start
     }
 
     AlertDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
+        onDismissRequest = { if (!busy && goOn == null) onDismiss() },
         title = { Text(stringResource(if (sure) R.string.settings_unreadable_sure else R.string.settings_unreadable)) },
         text = {
             val body = stringResource(if (sure) R.string.settings_unreadable_sure_body else R.string.settings_unreadable_body)
@@ -70,6 +74,7 @@ fun SettingsNotice(onDismiss: () -> Unit, tryAgain: suspend () -> Boolean, start
             if (sure) {
                 TextButton({ sure = false; failed = false }, enabled = !busy) { Text(stringResource(R.string.settings_unreadable_back)) }
             } else {
+                if (goOn != null) TextButton(onDismiss, enabled = !busy) { Text(goOn) }
                 TextButton({ sure = true; failed = false }, enabled = !busy) { Text(stringResource(R.string.settings_unreadable_start_over)) }
             }
         },

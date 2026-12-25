@@ -16,6 +16,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.galleryctrl.ui.components.SettingsNotice
 import com.vknxworks.galleryctrl.ui.lock.AppLockGate
@@ -110,7 +111,7 @@ fun CtrlWindow(activity: ComponentActivity, onSettingsShown: () -> Unit = {}, co
         AppLockGate {
             content()
             val unreadable by c.settings.safe.notice.collectAsStateWithLifecycle()
-            if (unreadable) SettingsNotice(c.settings::goOnWithout, c.settings.safe::tryAgain) { c.settings.safe.startOver() }
+            if (unreadable) SettingsNotice(c.settings::goOnWithout, c.settings.safe::tryAgain, goOn = stringResource(R.string.settings_unreadable_show_all)) { c.settings.safe.startOver() }
         }
     }
 }

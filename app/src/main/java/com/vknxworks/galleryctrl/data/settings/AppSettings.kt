@@ -123,7 +123,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         if (safe.unreadable.value && !goOn) null else p.toSettings().hiddenAlbums
     }.filterNotNull().distinctUntilChanged()
 
-    /** "Not now" while the settings can't be read: the photos show, also those in folders that were hidden. */
+    /** "Show all photos" while the settings can't be read: the photos show, also those in folders that were hidden. */
     fun goOnWithout() {
         goingOn.value = true
         safe.dismissNotice()

@@ -271,12 +271,13 @@
         <item quantity="other">%1$d waren beschadigd en zijn weggelaten.</item>
     </plurals>
     <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
-    <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard. Zodra je dit sluit, zie je ook de mappen die je verborgen had.</string>
+    <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard. Je foto\'s worden nu niet getoond, omdat niet bekend is welke mappen je verborgen had. \"Alle foto\'s tonen\" toont ook die.</string>
     <string name="settings_unreadable_try_again">Opnieuw proberen</string>
     <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
     <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
     <string name="settings_unreadable_sure">Opnieuw beginnen met de standaardinstellingen?</string>
-    <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
+    <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard. Mappen die je verborgen had, worden dan getoond.</string>
+    <string name="settings_unreadable_show_all">Alle foto\'s tonen</string>
     <string name="settings_unreadable_back">Terug</string>
     <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
 </resources>

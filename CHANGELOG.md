@@ -4,6 +4,15 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.16.2 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with made-up photos. A build like the released one, updated from 0.16.1 with the app lock on: the PIN was kept, a wrong PIN was refused, and the photo in the vault was still there. A test build with made-up failures of the vault's key: with the key lost, a vault that had been emptied took a photo again, also shown after a restart; with a key that only didn't answer, nothing was added, the photo stayed in the library, and the vault worked again later. With the vault's list taken away the photo was shown again and could be opened. Turning the phone kept the vault's page open. Not tried: a phone that really lost its key, a photo left by an add that was cut off (checked with unit tests only), typed text while turning, and the changed line in Dutch, German and French.
+
+### Fixed
+- **An empty vault that took no photos.** When a phone update had cost the vault its key, the vault said "Your photos are still here" and refused every new photo, although it was empty. It now makes a new key. That only happens with no photo or video in the vault, and not when the phone's secure storage just doesn't answer.
+- **Photos that no list knows are shown again.** When the vault's list was missing, or adding a photo was cut off before it was listed, the vault looked empty or left it out without a word. Such a photo is listed again from the file itself, under a made-up name; one that can't be opened is counted.
+- Turning the phone keeps the page you are on and what you were typing.
+
 ## v0.16.1 (2026-12-24)
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9 and made-up photos. The fault was first seen in 0.16.0: after one failed answer the vault was called empty while the photo was still in it. Updating that to this version brought the photo back, together with one added since, and every photo file stayed the same byte for byte. Also seen: the secure storage failing for a while, a lost vault key, the app closed while the vault's list was being saved, and a lost PIN key with the vault opened again afterwards by a pretend fingerprint, and once by resetting the lock with a pretend screen lock. In builds shrunk like the released ones: updating from 0.16.0 with the app lock on, a wrong and the right PIN, and a second start. Not tried: a real fingerprint, and resetting the lock with a real screen lock.

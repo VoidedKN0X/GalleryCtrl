@@ -177,8 +177,8 @@ class VaultIndex(
 
     /**
      * [save] after new files were made for [added]. When the list can't be written, they go again, or they would turn up
-     * later as copies under made-up names. Only these, and only when [original] says that the photo or video is still where
-     * it came from; the others stay and are listed again from the file.
+     * later as copies under made-up names. Only these, and only when [original] read the photo or video again where it came
+     * from and found the same content; the others stay and are listed again from the file.
      */
     fun saveAdded(list: List<VaultEntry>, added: List<String>, original: (id: String) -> Boolean) {
         try {

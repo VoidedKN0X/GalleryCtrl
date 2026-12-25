@@ -39,7 +39,7 @@ import javax.crypto.spec.GCMParameterSpec
  */
 class LockVault(context: Context, private val aliasPrefix: String) {
     private val appContext = context.applicationContext
-    private val prefs = appContext.getSharedPreferences("app_lock_vault", Context.MODE_PRIVATE)
+    private val prefs = TwicePrefs.lock(appContext, "app_lock_vault", K_PIN_WRAPPED)
     private val random = SecureRandom()
 
     private var _enabled by mutableStateOf(prefs.contains(K_PIN_WRAPPED))
@@ -111,6 +111,7 @@ class LockVault(context: Context, private val aliasPrefix: String) {
             is PinSeal.Opened.Ok -> {
                 failedAttempts = 0
                 vaultKey.set(opened.key)
+                prefs.opened()
                 markPinUsed()
                 // A key from before, maybe in the security chip: move to a new one while this one still works.
                 if (pepperName == oldPepperAlias) runCatching { storePin(pin, opened.key) }
@@ -150,6 +151,7 @@ class LockVault(context: Context, private val aliasPrefix: String) {
 
     /** Asks the secure hardware whether the key behind the PIN still works. Off the main thread; deletes nothing. */
     fun checkPinKey(): PinKey {
+        if (prefs.reload()) readAgain()
         if (!enabled) return PinKey.Good
         return pinKeeper.health { now ->
             val state = when (now) {
@@ -164,6 +166,15 @@ class LockVault(context: Context, private val aliasPrefix: String) {
     }
 
     enum class PinKey { Good, Busy, Lost }
+
+    /** The record couldn't be read when the app started, and now it can. The lock comes last: nothing opens in between. */
+    private fun readAgain() {
+        _bio = prefs.contains(K_BIO_WRAPPED)
+        val on = prefs.contains(K_PIN_WRAPPED)
+        // No lock: that belongs to a start.
+        if (!on) StartAgain.now(appContext)
+        _enabled = on
+    }
 
     /**
      * Versions before this one made a new key when the old one was missing, and the PIN never worked again. The key is
@@ -313,6 +324,7 @@ class LockVault(context: Context, private val aliasPrefix: String) {
         if (key.size != 32) return false
         if (!pinKeyLost) failedAttempts = 0
         vaultKey.set(key)
+        prefs.opened()
         key.fill(0)
         return true
     }

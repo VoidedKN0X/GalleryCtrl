@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vknxworks.galleryctrl.ui.components.SettingsNotice
 import com.vknxworks.galleryctrl.ui.lock.AppLockGate
 import com.vknxworks.galleryctrl.ui.lock.GuardWindow
 import com.vknxworks.galleryctrl.ui.lock.lockCovering
@@ -106,7 +107,11 @@ fun CtrlWindow(activity: ComponentActivity, onSettingsShown: () -> Unit = {}, co
         activity.setRecentsScreenshotEnabled(!blankRecents)
     }
     GalleryCtrlTheme(dark) {
-        AppLockGate { content() }
+        AppLockGate {
+            content()
+            val unreadable by c.settings.safe.notice.collectAsStateWithLifecycle()
+            if (unreadable) SettingsNotice(c.settings::goOnWithout, c.settings.safe::tryAgain) { c.settings.safe.startOver() }
+        }
     }
 }
 

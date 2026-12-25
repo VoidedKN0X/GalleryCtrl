@@ -407,6 +407,16 @@ class VaultIndexTest {
         assertEquals(setOf(a.id, c.id, d.id), index().load().entries.map { it.id }.toSet())
     }
 
+    @Test fun `the same content is known by its sum, also when it is read in pieces`() {
+        val bytes = ByteArray(200_000) { it.toByte() }
+        val out = java.io.ByteArrayOutputStream()
+        val sum = copyHashed(object : java.io.ByteArrayInputStream(bytes) { override fun read(b: ByteArray, off: Int, len: Int) = super.read(b, off, minOf(len, 777)) }, out)
+        assertArrayEquals(bytes, out.toByteArray())
+        assertArrayEquals(sum, copyHashed(bytes.inputStream(), null))
+        assertFalse(sum.contentEquals(copyHashed(bytes.copyOf(199_999).inputStream(), null)))
+        assertFalse(sum.contentEquals(copyHashed(ByteArray(0).inputStream(), null)))
+    }
+
     @Test fun `an add whose list is written asks nothing and keeps everything`() {
         val a = photo("a")
         val index = index().apply { load() }

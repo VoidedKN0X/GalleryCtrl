@@ -468,3 +468,18 @@ object VaultConversion {
         }
     }
 }
+
+/** Reads [from] to its end, into [to] when there is one, and closes [from]. The SHA-256 of all of it. */
+internal fun copyHashed(from: InputStream, to: OutputStream?): ByteArray {
+    val sum = java.security.MessageDigest.getInstance("SHA-256")
+    from.use {
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val n = it.read(buffer)
+            if (n < 0) break
+            sum.update(buffer, 0, n)
+            to?.write(buffer, 0, n)
+        }
+    }
+    return sum.digest()
+}

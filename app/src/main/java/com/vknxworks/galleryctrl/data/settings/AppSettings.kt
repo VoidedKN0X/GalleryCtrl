@@ -6,8 +6,6 @@ import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -17,14 +15,17 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.io.File
 import java.io.IOException
 
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "galleryctrl")
+/** Only for [SettingsRepository.safe]: nothing else reads or writes it. */
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "galleryctrl")
 
 /** How long GalleryCtrl can be in the background before the app lock asks again (-1: only after a restart). */
 enum class LockTimeout(@StringRes val label: Int, val millis: Long) {
@@ -71,12 +72,17 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val legacyMapFile = stringPreferencesKey("map_file")
     }
 
-    private val prefs: Flow<Preferences> = context.appDataStore.data.catch { e ->
-        if (e is IOException) emit(emptyPreferences()) else throw e
+    /** The saved settings; while they can't be read, the defaults with everything that hides something on. */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/galleryctrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
     }
 
-    private val current = MutableStateFlow(AppSettings())
+    private val prefs: Flow<Preferences> = safe.dataOrCautious
+
+    private val current = MutableStateFlow(safe.cautious.toSettings())
     private val read = MutableStateFlow(false)
+    private val goingOn = MutableStateFlow(false)
 
     /** The settings; the defaults until the saved ones have been read (see [loaded]). */
     val settings: StateFlow<AppSettings> = current
@@ -110,14 +116,23 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
 
     /**
      * The hidden folders, straight from storage: emits only once the saved settings are read, so hidden photos
-     * never show for a moment at start while the settings are still loading.
+     * never show for a moment at start while the settings are still loading. While they can't be read nobody knows which
+     * folders are hidden: then nothing shows until you chose to go on without them ([goOnWithout]).
      */
-    val hiddenAlbums: Flow<Set<Long>> = prefs.map { it.toSettings().hiddenAlbums }.distinctUntilChanged()
+    val hiddenAlbums: Flow<Set<Long>> = combine(prefs, goingOn) { p, goOn ->
+        if (safe.unreadable.value && !goOn) null else p.toSettings().hiddenAlbums
+    }.filterNotNull().distinctUntilChanged()
 
-    /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app. */
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
-        try {
-            context.appDataStore.edit { p ->
+    /** "Not now" while the settings can't be read: the photos show, also those in folders that were hidden. */
+    fun goOnWithout() {
+        goingOn.value = true
+        safe.dismissNotice()
+    }
+
+    /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app, and this is false. */
+    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
+        return try {
+            safe.edit { p ->
                 val s = transform(p.toSettings())
                 p[K.columns] = s.columns
                 p[K.onThisDay] = s.onThisDay
@@ -129,8 +144,10 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
                 p[K.hiddenAlbums] = s.hiddenAlbums.map { it.toString() }.toSet()
                 p[K.pinnedAlbums] = s.pinnedAlbums.distinct().joinToString(",")
             }
+            true
         } catch (e: IOException) {
-            // Nothing to do: the settings stay as they were.
+            // The settings stay as they were.
+            false
         }
     }
 
@@ -142,25 +159,21 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
      */
     suspend fun removeMapLeftovers() {
         try {
-            if (!context.appDataStore.data.first().contains(K.legacyMapFile)) return
+            if (!safe.data.first().contains(K.legacyMapFile)) return
             runCatching {
                 val resolver = context.contentResolver
                 for (grant in resolver.persistedUriPermissions) {
                     runCatching { resolver.releasePersistableUriPermission(grant.uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                 }
             }
-            context.appDataStore.edit { it.remove(K.legacyMapFile) }
+            safe.edit { it.remove(K.legacyMapFile) }
         } catch (_: IOException) {
             // Storage failed: tried again at the next start.
         }
     }
 
-    suspend fun clear() {
-        try {
-            context.appDataStore.edit { it.clear() }
-        } catch (_: IOException) {
-        }
-    }
+    /** Back to the defaults, also when they couldn't be read. Throws an IOException when that didn't work. */
+    suspend fun clear() = safe.wipe()
 }
 
 private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =

@@ -55,6 +55,7 @@ fun BackupGroup() {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val ok = runCatching {
+                if (c.settings.safe.unreadable.value) throw IOException("the settings can't be read")
                 val names = withContext(Dispatchers.Default) {
                     val map = HashMap<Long, String>()
                     for (item in c.media.items.value) if (item.albumId !in map) map[item.albumId] = item.album
@@ -102,7 +103,11 @@ fun BackupGroup() {
     Group(stringResource(R.string.backup_title), footer = stringResource(R.string.backup_footer)) {
         GroupRow(
             stringResource(R.string.backup_save), stringResource(R.string.backup_save_sub), Icons.Outlined.FileDownload,
-            onClick = { AppLock.expectReturn(); save.launch("galleryctrl-settings-${LocalDate.now()}.json") },
+            onClick = {
+                // The file would say nothing of the settings that are there.
+                if (c.settings.safe.unreadable.value) Toast.makeText(context, R.string.settings_unreadable, Toast.LENGTH_LONG).show()
+                else { AppLock.expectReturn(); save.launch("galleryctrl-settings-${LocalDate.now()}.json") }
+            },
         )
         GroupRow(
             stringResource(R.string.backup_restore), stringResource(R.string.backup_restore_sub), Icons.Outlined.FileUpload,
@@ -128,8 +133,8 @@ fun BackupGroup() {
                 TextButton(onClick = {
                     pending = null
                     scope.launch {
-                        c.settings.update { cur -> SettingsBackups.apply(b, cur) }
-                        Toast.makeText(context, R.string.backup_restored, Toast.LENGTH_LONG).show()
+                        val saved = c.settings.update { cur -> SettingsBackups.apply(b, cur) }
+                        Toast.makeText(context, if (saved) R.string.backup_restored else R.string.settings_unreadable_failed, Toast.LENGTH_LONG).show()
                     }
                 }) { Text(stringResource(R.string.backup_restore_confirm)) }
             },

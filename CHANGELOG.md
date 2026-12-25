@@ -4,6 +4,18 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.16.3 (2026-12-25)
+
+### Fixed
+- **Damaged settings no longer count as none.** When the file with your settings couldn't be read, GalleryCtrl started with the standard settings without a word, and the next change replaced your own. Now it says so, changes nothing, and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on, and no photos are shown until you choose "Show all photos", because the app can't know which folders you had hidden. A file that is only unreadable for a moment is tried again by itself.
+- When adding photos to the vault fails because its list can't be saved, no second copy stays in the vault. A copy is only removed after the original was read again and has the same content.
+- "Forgot PIN?" says so when the settings can't be deleted, and the lock stays on until they are.
+- Restoring a settings file no longer says it worked when nothing could be saved, and no settings file is written while the settings can't be read.
+
+### Security
+- **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and GalleryCtrl says so.
+- **A damaged lock file no longer opens the app.** Android reads such a file as an empty one, so GalleryCtrl took it for "no app lock". The lock is now saved in two places with a checksum. If one is damaged, the other counts and your PIN keeps working. If both are, the app stays locked.
+
 ## v0.16.2 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with made-up photos. A build like the released one, updated from 0.16.1 with the app lock on: the PIN was kept, a wrong PIN was refused, and the photo in the vault was still there. A test build with made-up failures of the vault's key: with the key lost, a vault that had been emptied took a photo again, also shown after a restart; with a key that only didn't answer, nothing was added, the photo stayed in the library, and the vault worked again later. With the vault's list taken away the photo was shown again and could be opened. Turning the phone kept the vault's page open. Not tried: a phone that really lost its key, a photo left by an add that was cut off (checked with unit tests only), typed text while turning, and the changed line in Dutch, German and French.

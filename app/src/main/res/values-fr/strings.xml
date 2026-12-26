@@ -81,6 +81,7 @@
     <string name="vault_lost_body">Ce téléphone ne peut plus utiliser la clé du coffre. Cela peut arriver après une mise à jour du téléphone. Vos photos et vidéos sont toujours stockées et rien n\'a été supprimé, mais sans cette clé, personne ne peut les ouvrir. Une prochaine mise à jour peut la rétablir.</string>
     <string name="vault_trying">Un instant…</string>
     <string name="vault_make_empty">Vider le coffre</string>
+    <string name="vault_make_empty_failed">Tout n\'a pas pu être supprimé. Réessayez.</string>
     <string name="vault_make_empty_title">Vider le coffre ?</string>
     <string name="vault_make_empty_body">Cela supprime définitivement tout le contenu du coffre, même si une prochaine mise à jour avait rétabli la clé. Vous pourrez ensuite réutiliser le coffre.</string>
     <plurals name="vault_stored">

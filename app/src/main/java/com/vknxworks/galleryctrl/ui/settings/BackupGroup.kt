@@ -55,13 +55,14 @@ fun BackupGroup() {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val ok = runCatching {
-                if (c.settings.safe.unreadable.value) throw IOException("the settings can't be read")
+                // Android may have started GalleryCtrl anew while the place was being chosen: from what is saved, not the defaults.
+                val saved = c.settings.known() ?: throw IOException("the settings can't be read")
                 val names = withContext(Dispatchers.Default) {
                     val map = HashMap<Long, String>()
                     for (item in c.media.items.value) if (item.albumId !in map) map[item.albumId] = item.album
                     map
                 }
-                val text = SettingsBackups.export(c.settings.settings.value, { names[it] }, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
+                val text = SettingsBackups.export(saved, { names[it] }, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } ?: throw IOException("no stream")
                 }

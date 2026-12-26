@@ -81,6 +81,7 @@
     <string name="vault_lost_body">This phone can\'t use the vault\'s key any more. That can happen after a phone update. Your photos and videos are still stored and nothing was deleted, but without that key nobody can open them. A later phone update may bring it back.</string>
     <string name="vault_trying">One moment…</string>
     <string name="vault_make_empty">Empty the vault</string>
+    <string name="vault_make_empty_failed">Not everything could be deleted. Try again.</string>
     <string name="vault_make_empty_title">Empty the vault?</string>
     <string name="vault_make_empty_body">This deletes everything in the vault for good, also if a later phone update would have brought the key back. After that you can use the vault again.</string>
     <plurals name="vault_stored">

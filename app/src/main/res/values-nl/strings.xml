@@ -81,6 +81,7 @@
     <string name="vault_lost_body">Deze telefoon kan de sleutel van de kluis niet meer gebruiken. Dat kan gebeuren na een update van de telefoon. Je foto\'s en video\'s staan er nog en er is niets gewist, maar zonder die sleutel kan niemand ze openen. Een latere update van de telefoon kan de sleutel terugbrengen.</string>
     <string name="vault_trying">Even geduld…</string>
     <string name="vault_make_empty">Kluis leegmaken</string>
+    <string name="vault_make_empty_failed">Niet alles kon worden gewist. Probeer opnieuw.</string>
     <string name="vault_make_empty_title">Kluis leegmaken?</string>
     <string name="vault_make_empty_body">Dit wist alles in de kluis voorgoed, ook als een latere update van de telefoon de sleutel had teruggebracht. Daarna kun je de kluis weer gebruiken.</string>
     <plurals name="vault_stored">

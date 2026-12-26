@@ -14,6 +14,9 @@ import com.vknxworks.galleryctrl.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -80,6 +83,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
 
     private val prefs: Flow<Preferences> = safe.dataOrCautious
 
+    /** Your own settings as they are saved, or null while they can't be read. For whoever writes them down elsewhere. */
+    suspend fun known(): AppSettings? = prefs.first().takeIf { it !== safe.cautious }?.toSettings()
+
     private val current = MutableStateFlow(safe.cautious.toSettings())
     private val read = MutableStateFlow(false)
     private val goingOn = MutableStateFlow(false)
@@ -129,6 +135,11 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         safe.dismissNotice()
     }
 
+    private val _notSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** A change that couldn't be saved although the settings can be read: the app says so ([com.vknxworks.galleryctrl.ui.components.NotSavedNotice]). */
+    val notSaved: SharedFlow<Unit> = _notSaved
+
     /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app, and this is false. */
     suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
         return try {
@@ -147,6 +158,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
             true
         } catch (e: IOException) {
             // The settings stay as they were.
+            if (!safe.unreadable.value) _notSaved.tryEmit(Unit)
             false
         }
     }

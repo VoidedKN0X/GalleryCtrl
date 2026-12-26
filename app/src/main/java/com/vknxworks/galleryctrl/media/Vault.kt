@@ -602,8 +602,11 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
         scope.launch(Dispatchers.IO) { cache.wipe() }
     }
 
-    /** Deletes every file in the vault and its key: what's left on the flash can't be decrypted any more. */
-    suspend fun deleteAll() = withContext(Dispatchers.IO) {
+    /**
+     * Deletes every file in the vault and its key: what's left on the flash can't be decrypted any more. False: some files
+     * are still there (nobody can open them without the key); it can be done again.
+     */
+    suspend fun deleteAll(): Boolean = withContext(Dispatchers.IO) {
         erased++
         mutex.withLock {
             dir.listFiles()?.forEach { it.delete() }
@@ -612,6 +615,7 @@ class Vault(private val context: Context, private val scope: CoroutineScope) {
             load()
             _converting.value = 0
             _unconverted.value = 0
+            !dir.exists() || dir.listFiles()?.isEmpty() == true
         }
     }
 

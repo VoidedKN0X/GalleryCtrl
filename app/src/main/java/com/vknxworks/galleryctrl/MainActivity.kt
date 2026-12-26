@@ -111,6 +111,7 @@ fun CtrlWindow(activity: ComponentActivity, onSettingsShown: () -> Unit = {}, co
         AppLockGate {
             content()
             val unreadable by c.settings.safe.notice.collectAsStateWithLifecycle()
+            com.vknxworks.galleryctrl.ui.components.NotSavedNotice(c.settings.notSaved)
             if (unreadable) SettingsNotice(c.settings::goOnWithout, c.settings.safe::tryAgain, goOn = stringResource(R.string.settings_unreadable_show_all)) { c.settings.safe.startOver() }
         }
     }

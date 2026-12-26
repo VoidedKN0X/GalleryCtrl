@@ -820,7 +820,8 @@ fun VaultGate() {
 /** The vault when its list can't be opened: says that everything is still there, and never looks empty. */
 @Composable
 private fun ClosedVault(lost: Boolean, count: Int) {
-    val c = LocalContext.current.container
+    val context = LocalContext.current
+    val c = context.container
     var trying by remember { mutableStateOf(false) }
     var emptying by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
@@ -852,7 +853,7 @@ private fun ClosedVault(lost: Boolean, count: Int) {
             onDismiss = { emptying = false },
         ) {
             emptying = false
-            c.appScope.launch { c.photoVault.deleteAll() }
+            c.appScope.launch { if (!c.photoVault.deleteAll()) Toast.makeText(context, R.string.vault_make_empty_failed, Toast.LENGTH_LONG).show() }
         }
     }
 }

@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -108,6 +109,7 @@ fun ViewerScreen() {
 @Composable
 private fun ViewerContent() {
     val context = LocalContext.current
+    val texts = LocalResources.current
     // Light clock and icons in the status bar over the photo, also in the light theme; as they were when you leave.
     val barView = androidx.compose.ui.platform.LocalView.current
     androidx.compose.runtime.DisposableEffect(barView) {
@@ -215,7 +217,7 @@ private fun ViewerContent() {
                     context.startActivity(
                         Intent.createChooser(
                             Intent(Intent.ACTION_ATTACH_DATA).setDataAndType(item.uri, item.mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).putExtra("mimeType", item.mime),
-                            context.getString(R.string.set_as),
+                            texts.getString(R.string.set_as),
                         ),
                     )
                 }

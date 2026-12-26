@@ -4,6 +4,20 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.16.4 (2026-12-26)
+
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
+### Fixed
+- "Forgot PIN?" and "Empty the vault" say so when not every file in the vault could be deleted, and the lock stays on until they are. Nobody can open what is left; its key is gone.
+- A settings file made after Android ended GalleryCtrl while you chose the place has your own settings in it, not the standard ones.
+- A setting that can't be saved, for example because the phone's storage is full, says so. Before, the switch only jumped back.
+- Turning the lock off is refused when the app locks at that same moment.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
+- After a wrong PIN, some of the keys you had pressed lost their background.
+
 ## v0.16.3 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with made-up photos. A build like the released one, updated from 0.16.2 with the app lock on and a photo in the vault: the PIN was kept, also at a second start, a wrong PIN was refused, and the vault still showed its photo. A test build with a made-up confirmation instead of the phone's screen lock: the lock turned on, off and on again, and the PIN changed; the app stopped while a PIN was being saved, and the lock then set again; a damaged lock file, where the PIN still worked, and both copies damaged, where the app stayed locked; damaged settings with a hidden folder, where no photo was shown until the settings could be read again, and starting over; and "Forgot PIN?" with a photo in the vault, which was gone afterwards while the photo library stayed. Not tried: turning the lock off or adding to the vault while nothing can be saved, "Show all photos", and the fingerprint with this version.

@@ -40,7 +40,6 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
@@ -71,7 +70,8 @@ fun FastScroller(state: LazyGridState, dates: LongArray, modifier: Modifier = Mo
         }
     }
     val zone = remember { ZoneId.systemDefault() }
-    val fmt = remember { DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault()) }
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val fmt = remember(locale) { DateTimeFormatter.ofPattern("LLLL yyyy", locale) }
 
     AnimatedVisibility(visible, modifier.fillMaxHeight(), enter = fadeIn(), exit = fadeOut()) {
         BoxWithConstraints(Modifier.fillMaxHeight().width(TRACK_WIDTH)) {
@@ -111,7 +111,7 @@ fun FastScroller(state: LazyGridState, dates: LongArray, modifier: Modifier = Mo
                 val total = state.layoutInfo.totalItemsCount
                 val headerItems = (total - dates.size).coerceAtLeast(0)
                 val at = ((dragFraction * (total - 1)).roundToInt() - headerItems).coerceIn(0, dates.size - 1)
-                val label = remember(at) { Instant.ofEpochMilli(dates[at]).atZone(zone).format(fmt).replaceFirstChar { it.titlecase(Locale.getDefault()) } }
+                val label = remember(at, locale) { Instant.ofEpochMilli(dates[at]).atZone(zone).format(fmt).replaceFirstChar { it.titlecase(locale) } }
                 Row(
                     Modifier.align(Alignment.TopEnd)
                         .offset { IntOffset(-with(density) { (TRACK_WIDTH + 4.dp).roundToPx() }, (y + thumbPx / 2 - with(density) { 20.dp.toPx() }).roundToInt()) }

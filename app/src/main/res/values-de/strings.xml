@@ -81,6 +81,7 @@
     <string name="vault_lost_body">Dieses Smartphone kann den Schlüssel des Tresors nicht mehr verwenden. Das kann nach einem Update des Smartphones passieren. Deine Fotos und Videos sind noch gespeichert und es wurde nichts gelöscht, aber ohne diesen Schlüssel kann sie niemand öffnen. Ein späteres Update kann ihn zurückbringen.</string>
     <string name="vault_trying">Einen Moment…</string>
     <string name="vault_make_empty">Tresor leeren</string>
+    <string name="vault_make_empty_failed">Nicht alles konnte gelöscht werden. Versuche es erneut.</string>
     <string name="vault_make_empty_title">Tresor leeren?</string>
     <string name="vault_make_empty_body">Das löscht alles im Tresor endgültig, auch wenn ein späteres Update den Schlüssel zurückgebracht hätte. Danach kannst du den Tresor wieder verwenden.</string>
     <plurals name="vault_stored">

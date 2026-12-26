@@ -17,6 +17,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
 - The PIN keys no longer move when a longer message comes or goes.
 - After a wrong PIN, some of the keys you had pressed lost their background.
+- When your settings can't be read, saving them to a file leaves no empty file behind.
 
 ## v0.16.3 (2026-12-25)
 

@@ -56,7 +56,10 @@ fun BackupGroup() {
         scope.launch {
             val ok = runCatching {
                 // Android may have started GalleryCtrl anew while the place was being chosen: from what is saved, not the defaults.
-                val saved = c.settings.known() ?: throw IOException("the settings can't be read")
+                val saved = c.settings.known() ?: run {
+                    withContext(Dispatchers.IO) { com.vknxworks.galleryctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
+                    throw IOException("the settings can't be read")
+                }
                 val names = withContext(Dispatchers.Default) {
                     val map = HashMap<Long, String>()
                     for (item in c.media.items.value) if (item.albumId !in map) map[item.albumId] = item.album

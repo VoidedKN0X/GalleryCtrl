@@ -18,6 +18,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - The PIN keys no longer move when a longer message comes or goes.
 - After a wrong PIN, some of the keys you had pressed lost their background.
 - When your settings can't be read, saving them to a file leaves no empty file behind.
+- In Settings, the rows with a switch have the same icon tile as the other rows.
 
 ## v0.16.3 (2026-12-25)
 

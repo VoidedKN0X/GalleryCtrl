@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -70,6 +71,7 @@ fun rememberOrganize(): OrganizeState = remember { OrganizeState() }
 @Composable
 fun OrganizeDialogs(state: OrganizeState, onDone: () -> Unit = {}) {
     val context = LocalContext.current
+    val texts = LocalResources.current
     val c = context.container
     /** Runs once Android's write confirmation came back with OK. */
     var afterGrant by remember { mutableStateOf<(suspend () -> Unit)?>(null) }
@@ -86,8 +88,8 @@ fun OrganizeDialogs(state: OrganizeState, onDone: () -> Unit = {}) {
     }
 
     fun toastCount(done: Int, of: Int, pluralDone: Int) {
-        val text = if (done == of) context.resources.getQuantityString(pluralDone, done, done)
-        else context.getString(R.string.organize_partly, done, of)
+        val text = if (done == of) texts.getQuantityString(pluralDone, done, done)
+        else texts.getString(R.string.organize_partly, done, of)
         Toast.makeText(context, text, Toast.LENGTH_LONG).show()
     }
 

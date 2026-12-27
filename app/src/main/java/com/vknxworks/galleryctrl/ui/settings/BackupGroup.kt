@@ -1,5 +1,6 @@
 package com.vknxworks.galleryctrl.ui.settings
 
+import android.Manifest
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,14 +25,17 @@ import com.vknxworks.galleryctrl.container
 import com.vknxworks.galleryctrl.data.settings.BackupFormatException
 import com.vknxworks.galleryctrl.data.settings.SettingsBackup
 import com.vknxworks.galleryctrl.data.settings.SettingsBackups
+import com.vknxworks.galleryctrl.ui.common.hasPermission
 import com.vknxworks.galleryctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.galleryctrl.ui.components.Group
 import com.vknxworks.galleryctrl.ui.components.GroupRow
 import com.vknxworks.galleryctrl.ui.lock.AppLock
 import com.vknxworks.galleryctrl.ui.theme.CtrlColors
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.time.LocalDate
@@ -53,12 +57,15 @@ fun BackupGroup() {
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
+        c.appScope.launch(Dispatchers.Main) {
             val ok = runCatching {
                 // Android may have started GalleryCtrl anew while the place was being chosen: from what is saved, not the defaults.
-                val saved = c.settings.known() ?: run {
-                    withContext(Dispatchers.IO) { com.vknxworks.galleryctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
-                    throw IOException("the settings can't be read")
+                val saved = c.settings.known() ?: throw IOException("the settings can't be read")
+                // The folders' names come from the photos, which are read again after a new start. Without access to them there are no names to wait for.
+                val full = context.hasPermission(Manifest.permission.READ_MEDIA_IMAGES)
+                if ((saved.hiddenAlbums.isNotEmpty() || saved.pinnedAlbums.isNotEmpty()) && (full || context.hasPermission(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED))) {
+                    c.media.start(access = full)
+                    withTimeoutOrNull(15_000) { c.media.loading.first { !it } } ?: throw IOException("the photos aren't read yet")
                 }
                 val names = withContext(Dispatchers.Default) {
                     val map = HashMap<Long, String>()
@@ -67,9 +74,11 @@ fun BackupGroup() {
                 }
                 val text = SettingsBackups.export(saved, { names[it] }, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } ?: throw IOException("no stream")
+                    com.vknxworks.galleryctrl.data.ChosenFile.write(context.contentResolver, uri) { it.write(text.toByteArray()) }
                 }
             }.isSuccess
+            // Nothing got as far as the file: a new one is still empty then.
+            if (!ok) withContext(Dispatchers.IO) { com.vknxworks.galleryctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             Toast.makeText(context, if (ok) R.string.backup_saved else R.string.backup_save_failed, Toast.LENGTH_LONG).show()
         }
     }

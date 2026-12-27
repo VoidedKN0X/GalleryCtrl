@@ -4,14 +4,14 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v0.16.4 (2026-12-26)
+## v0.16.4 (2026-12-27)
 
 ### Changed
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
 
 ### Fixed
 - "Forgot PIN?" and "Empty the vault" say so when not every file in the vault could be deleted, and the lock stays on until they are. Nobody can open what is left; its key is gone.
-- A settings file made after Android ended GalleryCtrl while you chose the place has your own settings in it, not the standard ones.
+- A settings file made after Android ended GalleryCtrl while you chose the place has your own settings in it, not the standard ones, and the names of the folders you hid or pinned.
 - A setting that can't be saved, for example because the phone's storage is full, says so. Before, the switch only jumped back.
 - Turning the lock off is refused when the app locks at that same moment.
 - Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.

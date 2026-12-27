@@ -6,6 +6,10 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.16.4 (2026-12-27)
 
+Checked before this release was published. On a Samsung Galaxy S9 with a build like the released one: updated from 0.16.3 with the app lock on, where the PIN and the settings were kept and a wrong PIN was refused; a photo in the vault that still opened after the update and after the lock was turned off and on again, and a photo restored to the library, byte for byte the same; Back pressed twice while a new PIN was being saved; the lock turned off, and on again after a restart; the PIN page on its side in German at the largest text, also turned in the middle of a PIN; the settings saved to a file and taken back. On the same phone with a test build: "Forgot PIN?" and "Empty the vault" with something in the vault that couldn't be deleted, and again once it could; settings saved without access to the photos, which then has no folder names in it. On an Android emulator with a test build: settings saved after Android had ended GalleryCtrl behind its file page, with the names of a hidden and a pinned folder; settings that can't be read, where no file was written and an earlier one stayed as it was; damaged settings with "Try again" and "Start over"; a damaged lock file, where the PIN still worked, and its copy damaged as well, where GalleryCtrl stayed locked; a setting that couldn't be saved; a pretended fingerprint in Android's own prompt, where the switch asked for the PIN first; and "Forgot PIN?" with a real screen lock, which changed nothing until the screen lock was given.
+
+**Not tried:** a real finger, "Forgot PIN?" on a phone with a screen lock, and a phone with full storage.
+
 ### Changed
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
 
@@ -18,7 +22,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - The PIN keys no longer move when a longer message comes or goes.
 - After a wrong PIN, some of the keys you had pressed lost their background.
 - When your settings can't be read, saving them to a file leaves no empty file behind.
-- In Settings, the rows with a switch have the same icon tile as the other rows.
+- In Settings, the icons beside the switches stand on the same tile as the other icons.
 
 ## v0.16.3 (2026-12-25)
 

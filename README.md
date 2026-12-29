@@ -47,7 +47,8 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Back up and restore settings** to a file you pick (no PIN, keys, vault or photos in it; a restore never weakens privacy settings)
 - **App lock** with its own PIN and optional fingerprint unlock, and **Hide in screenshots** / **Hide in recent apps** (all off until you turn them on)
 - **English, Dutch, French and German**, following your phone's language (or the language you pick for GalleryCtrl in Android's per-app language setting)
-- **Ctrl / Pulse look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, high contrast, one accent colour per app (or your wallpaper's), your phone's own fonts (none bundled); landscape, tablet and foldable layouts
+- **Ctrl Tonal look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, one accent colour per app (or your wallpaper's), your phone's own fonts; landscape, tablet and foldable layouts
+- **Short vibrations** when you switch tabs, flip a switch, select photos by dragging or type your PIN; a firmer one when you hold a photo to select it and after a wrong PIN. They are Android's own touch feedback, which has its setting in Android
 
 ## Requirements
 
@@ -157,8 +158,6 @@ You need [Android Studio](https://developer.android.com/studio), or JDK 17 or ne
 ## Support the project
 
 GalleryCtrl is free and open source. If it's useful to you, you can support development on [GitHub Sponsors](https://github.com/sponsors/VoidedKN0X). Please report bugs and ideas with the [bug report and feature request forms](https://github.com/VoidedKN0X/GalleryCtrl/issues/new/choose). Starring the repo helps too.
-
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
 
 ## The Ctrl series
 

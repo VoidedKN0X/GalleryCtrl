@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -790,8 +791,8 @@ fun DuplicatesScreen() {
             else -> LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxSize().navigationBarsPadding(), contentPadding = PaddingValues(Gutter)) {
                 g.forEachIndexed { i, group ->
                     item(span = { GridItemSpan(maxLineSpan) }, key = "g$i") {
-                        Row(Modifier.padding(top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(pluralStringResource(R.plurals.similar_count, group.size, group.size), style = MaterialTheme.typography.titleSmall, color = CtrlColors.Text, modifier = Modifier.weight(1f))
+                        FlowRow(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                            Text(pluralStringResource(R.plurals.similar_count, group.size, group.size), style = MaterialTheme.typography.titleSmall, color = CtrlColors.Text, modifier = Modifier.padding(end = 12.dp))
                             CtrlButton(stringResource(R.string.keep_best), { request(MediaRequests.delete(context, group.drop(1))) })
                         }
                     }

@@ -6,7 +6,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.16.5 (2026-12-30)
 
-CHECKED
+Checked before this release was published, with test copies that can't use the internet and made-up pictures, and without a crash of GalleryCtrl. **On a Samsung Galaxy S9,** with copies shrunk like the released one and without access to the phone's photos: updated from 0.16.4 with the app lock on, where the PIN was kept; the app lock turned off and on again, each with a restart; the page that asks for access to photos at the largest text upright, and on its side at the largest and at the normal text. **On an Android emulator:** a picture put into the vault with 0.16.4 opened after the update and came back out of the vault byte for byte the same; and, with copies that measure every page, German and French at the largest text upright, German on its side at the largest and at the normal text, with the menus, lists and questions open. **Not tried:** a video, and a real finger.
 
 ### Fixed
 - **With large text or the phone on its side, menus and lists at the bottom of the screen scroll to their last row,** such as a photo's menu, its details, an album's menu and the hidden folders.

@@ -96,7 +96,7 @@ fun ScreenTopBar(
             title,
             style = MaterialTheme.typography.titleLarge,
             color = CtrlColors.Text,
-            maxLines = 1,
+            maxLines = textLines(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -130,7 +130,7 @@ fun TabTitle(
             SectionLabel(label)
             Spacer(Modifier.size(6.dp))
         }
-        Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -149,6 +149,10 @@ fun ProfileButton() {
         onClick = { nav.navigate(YouRoute) },
     )
 }
+
+/** How many lines a name or detail in a list may take: two more with large text, where each line holds only a few words. */
+@Composable
+internal fun textLines(normal: Int): Int = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) normal + 2 else normal
 
 // ---------- Grouped lists (settings, add) ----------
 
@@ -229,20 +233,20 @@ fun GroupRow(
             IconTile(icon, if (iconTint == CtrlColors.Muted) CtrlColors.Text else iconTint)
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = textLines(6), overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = CtrlColors.Muted,
-                    maxLines = 3,
+                    maxLines = 10,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
         if (value != null) {
             Spacer(Modifier.width(12.dp))
-            Text(value, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(value, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
         if (trailing != null) {
             Spacer(Modifier.width(12.dp))
@@ -271,7 +275,7 @@ fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon:
             IconTile(icon, CtrlColors.Text)
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = CtrlColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = CtrlColors.Text, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 // A switch's explanation is read before turning it on or off: never cut short.
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)

@@ -1,5 +1,6 @@
 package com.vknxworks.galleryctrl.ui.gallery
 
+import com.vknxworks.galleryctrl.ui.components.textLines
 import android.app.usage.StorageStatsManager
 import android.content.Context
 import android.os.storage.StorageManager
@@ -157,7 +158,7 @@ private fun BarRow(name: String, value: String, sub: String, bytes: Long, total:
     val fraction = if (total > 0) (bytes.toFloat() / total).coerceIn(0f, 1f) else 0f
     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(name, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(name, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             Text(sub, style = CtrlType.Data, color = CtrlColors.Muted)
             Spacer(Modifier.width(10.dp))
@@ -179,8 +180,8 @@ private fun LargestRow(item: MediaItem, size: String, onClick: () -> Unit) {
     ) {
         Thumb(item, 160, Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)))
         Column(Modifier.weight(1f)) {
-            Text(item.name, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(item.album, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.name, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
+            Text(item.album, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
         Text(size, style = CtrlType.Data, color = CtrlColors.Text)
     }

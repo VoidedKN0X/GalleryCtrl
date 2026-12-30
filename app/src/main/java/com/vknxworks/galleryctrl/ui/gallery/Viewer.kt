@@ -1,4 +1,6 @@
 package com.vknxworks.galleryctrl.ui.gallery
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import com.vknxworks.galleryctrl.ui.theme.EggKind
 import com.vknxworks.galleryctrl.ui.theme.rememberEgg
 
@@ -211,26 +213,28 @@ private fun ViewerContent() {
     if (more && current != null) {
         val item = current
         CtrlBottomSheet(onDismissRequest = { more = false }) {
-            GroupRow(stringResource(R.string.set_as), icon = Icons.Outlined.Wallpaper, onClick = {
-                more = false
-                runCatching {
-                    context.startActivity(
-                        Intent.createChooser(
-                            Intent(Intent.ACTION_ATTACH_DATA).setDataAndType(item.uri, item.mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).putExtra("mimeType", item.mime),
-                            texts.getString(R.string.set_as),
-                        ),
-                    )
-                }
-            })
-            GroupRow(stringResource(R.string.move_to), icon = Icons.AutoMirrored.Outlined.DriveFileMove, onClick = { more = false; organize.move(listOf(item)) })
-            GroupRow(stringResource(R.string.copy_to), icon = Icons.Outlined.FileCopy, onClick = { more = false; organize.copy(listOf(item)) })
-            GroupRow(stringResource(R.string.rename), icon = Icons.Outlined.DriveFileRenameOutline, onClick = { more = false; organize.rename(item) })
-            GroupRow(stringResource(R.string.move_to_vault), stringResource(R.string.move_to_vault_sub), icon = Icons.Outlined.Lock, onClick = {
-                more = false
-                // Runs on even if you leave the viewer; the delete request for the original follows (VaultDeletePrompt).
-                c.moveToVault(listOf(item))
-            })
-            Spacer(Modifier.navigationBarsPadding().height(12.dp))
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                GroupRow(stringResource(R.string.set_as), icon = Icons.Outlined.Wallpaper, onClick = {
+                    more = false
+                    runCatching {
+                        context.startActivity(
+                            Intent.createChooser(
+                                Intent(Intent.ACTION_ATTACH_DATA).setDataAndType(item.uri, item.mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).putExtra("mimeType", item.mime),
+                                texts.getString(R.string.set_as),
+                            ),
+                        )
+                    }
+                })
+                GroupRow(stringResource(R.string.move_to), icon = Icons.AutoMirrored.Outlined.DriveFileMove, onClick = { more = false; organize.move(listOf(item)) })
+                GroupRow(stringResource(R.string.copy_to), icon = Icons.Outlined.FileCopy, onClick = { more = false; organize.copy(listOf(item)) })
+                GroupRow(stringResource(R.string.rename), icon = Icons.Outlined.DriveFileRenameOutline, onClick = { more = false; organize.rename(item) })
+                GroupRow(stringResource(R.string.move_to_vault), stringResource(R.string.move_to_vault_sub), icon = Icons.Outlined.Lock, onClick = {
+                    more = false
+                    // Runs on even if you leave the viewer; the delete request for the original follows (VaultDeletePrompt).
+                    c.moveToVault(listOf(item))
+                })
+                Spacer(Modifier.navigationBarsPadding().height(12.dp))
+            }
         }
     }
     info?.let { InfoSheet(it) { info = null } }
@@ -365,24 +369,26 @@ private fun InfoSheet(item: MediaItem, onDismiss: () -> Unit) {
         }
     }
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        val rows = buildList {
-            add(stringResource(R.string.info_name) to item.name)
-            add(stringResource(R.string.info_date) to DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT).format(Date(item.date)))
-            add(stringResource(R.string.info_size) to "${item.width} × ${item.height} · ${android.text.format.Formatter.formatShortFileSize(context, item.size)}")
-            if (item.isVideo) add(stringResource(R.string.info_duration) to durationText(item.durationMs))
-            add(stringResource(R.string.info_folder) to item.relativePath)
-            exif["camera"]?.let { add(stringResource(R.string.info_camera) to it) }
-            exif["lens"]?.let { add(stringResource(R.string.info_lens) to it) }
-            exif["exposure"]?.let { add(stringResource(R.string.info_exposure) to it) }
-            exif["location"]?.let { add(stringResource(R.string.info_location) to it) }
-        }
-        rows.forEach { (k, v) ->
-            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
-                Text(k.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted)
-                Text(v, style = androidx.compose.material3.MaterialTheme.typography.bodyLarge, color = CtrlColors.Text)
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            val rows = buildList {
+                add(stringResource(R.string.info_name) to item.name)
+                add(stringResource(R.string.info_date) to DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT).format(Date(item.date)))
+                add(stringResource(R.string.info_size) to "${item.width} × ${item.height} · ${android.text.format.Formatter.formatShortFileSize(context, item.size)}")
+                if (item.isVideo) add(stringResource(R.string.info_duration) to durationText(item.durationMs))
+                add(stringResource(R.string.info_folder) to item.relativePath)
+                exif["camera"]?.let { add(stringResource(R.string.info_camera) to it) }
+                exif["lens"]?.let { add(stringResource(R.string.info_lens) to it) }
+                exif["exposure"]?.let { add(stringResource(R.string.info_exposure) to it) }
+                exif["location"]?.let { add(stringResource(R.string.info_location) to it) }
             }
+            rows.forEach { (k, v) ->
+                Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
+                    Text(k.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted)
+                    Text(v, style = androidx.compose.material3.MaterialTheme.typography.bodyLarge, color = CtrlColors.Text)
+                }
+            }
+            Spacer(Modifier.navigationBarsPadding().height(12.dp))
         }
-        Spacer(Modifier.navigationBarsPadding().height(12.dp))
     }
 }
 

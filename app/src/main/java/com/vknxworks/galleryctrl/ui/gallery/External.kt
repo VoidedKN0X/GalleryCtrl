@@ -1,5 +1,6 @@
 package com.vknxworks.galleryctrl.ui.gallery
 
+import com.vknxworks.galleryctrl.ui.components.textLines
 import com.vknxworks.galleryctrl.ui.theme.pulseBackground
 import android.Manifest
 import android.net.Uri
@@ -120,7 +121,7 @@ fun ExternalViewer(uri: Uri, mime: String?, onClose: () -> Unit) {
             ) {
                 CtrlSquareButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClose, tint = Color.White)
                 Spacer(Modifier.width(12.dp))
-                Text(opened?.second.orEmpty(), color = Color.White, style = CtrlType.Status, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(opened?.second.orEmpty(), color = Color.White, style = CtrlType.Status, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -180,8 +181,8 @@ private fun PickerTopBar(title: String, onCancel: () -> Unit, onFolders: (() -> 
         CtrlSquareButton(Icons.Outlined.Close, stringResource(R.string.cancel), onCancel)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (folderLabel != null) Text(folderLabel, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
+            if (folderLabel != null) Text(folderLabel, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
         if (onFolders != null) CtrlSquareButton(Icons.Outlined.Folder, stringResource(R.string.pick_folder), onFolders)
     }

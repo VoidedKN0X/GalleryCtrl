@@ -4,6 +4,16 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.16.5 (2026-12-30)
+
+CHECKED
+
+### Fixed
+- **With large text or the phone on its side, menus and lists at the bottom of the screen scroll to their last row,** such as a photo's menu, its details, an album's menu and the hidden folders.
+- With large text, names of albums, settings and buttons get more lines instead of ending in dots.
+- With the phone on its side, or with large text, a question uses more of the screen and scrolls as a whole, so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
+- The bars at the top and bottom of the screen keep readable icons while a list or menu is open.
+
 ## v0.16.4 (2026-12-27)
 
 Checked before this release was published. On a Samsung Galaxy S9 with a build like the released one: updated from 0.16.3 with the app lock on, where the PIN and the settings were kept and a wrong PIN was refused; a photo in the vault that still opened after the update and after the lock was turned off and on again, and a photo restored to the library, byte for byte the same; Back pressed twice while a new PIN was being saved; the lock turned off, and on again after a restart; the PIN page on its side in German at the largest text, also turned in the middle of a PIN; the settings saved to a file and taken back. On the same phone with a test build: "Forgot PIN?" and "Empty the vault" with something in the vault that couldn't be deleted, and again once it could; settings saved without access to the photos, which then has no folder names in it. On an Android emulator with a test build: settings saved after Android had ended GalleryCtrl behind its file page, with the names of a hidden and a pinned folder; settings that can't be read, where no file was written and an earlier one stayed as it was; damaged settings with "Try again" and "Start over"; a damaged lock file, where the PIN still worked, and its copy damaged as well, where GalleryCtrl stayed locked; a setting that couldn't be saved; a pretended fingerprint in Android's own prompt, where the switch asked for the PIN first; and "Forgot PIN?" with a real screen lock, which changed nothing until the screen lock was given.

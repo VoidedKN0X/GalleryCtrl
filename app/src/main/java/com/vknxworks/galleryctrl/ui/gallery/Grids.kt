@@ -1,4 +1,7 @@
 package com.vknxworks.galleryctrl.ui.gallery
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.vknxworks.galleryctrl.ui.components.textLines
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.withFrameNanos
@@ -414,10 +417,12 @@ fun MediaGrid(
             )
             if (selectionMenu) {
                 CtrlBottomSheet(onDismissRequest = { selectionMenu = false }) {
-                    GroupRow(stringResource(R.string.move_to), icon = Icons.AutoMirrored.Outlined.DriveFileMove, onClick = { selectionMenu = false; organize.move(sel) })
-                    GroupRow(stringResource(R.string.copy_to), icon = Icons.Outlined.FileCopy, onClick = { selectionMenu = false; organize.copy(sel) })
-                    if (sel.size == 1) GroupRow(stringResource(R.string.rename), icon = Icons.Outlined.DriveFileRenameOutline, onClick = { selectionMenu = false; organize.rename(sel.first()) })
-                    Spacer(Modifier.navigationBarsPadding().height(12.dp))
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        GroupRow(stringResource(R.string.move_to), icon = Icons.AutoMirrored.Outlined.DriveFileMove, onClick = { selectionMenu = false; organize.move(sel) })
+                        GroupRow(stringResource(R.string.copy_to), icon = Icons.Outlined.FileCopy, onClick = { selectionMenu = false; organize.copy(sel) })
+                        if (sel.size == 1) GroupRow(stringResource(R.string.rename), icon = Icons.Outlined.DriveFileRenameOutline, onClick = { selectionMenu = false; organize.rename(sel.first()) })
+                        Spacer(Modifier.navigationBarsPadding().height(12.dp))
+                    }
                 }
             }
         }
@@ -643,15 +648,17 @@ internal fun pinnedFirst(albums: List<Album>, pinned: List<Long>): List<Album> {
 @Composable
 private fun AlbumMenu(a: Album, pinned: Boolean, onDismiss: () -> Unit, onPin: (Boolean) -> Unit, onHide: () -> Unit) {
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        Text(a.name.ifBlank { "—" }, style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-        GroupRow(
-            stringResource(if (pinned) R.string.album_unpin else R.string.album_pin),
-            stringResource(if (pinned) R.string.album_unpin_sub else R.string.album_pin_sub),
-            icon = Icons.Outlined.PushPin,
-            onClick = { onPin(!pinned) },
-        )
-        GroupRow(stringResource(R.string.album_hide), stringResource(R.string.album_hide_sub), icon = Icons.Outlined.VisibilityOff, onClick = onHide)
-        Spacer(Modifier.navigationBarsPadding().height(12.dp))
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            Text(a.name.ifBlank { "—" }, style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+            GroupRow(
+                stringResource(if (pinned) R.string.album_unpin else R.string.album_pin),
+                stringResource(if (pinned) R.string.album_unpin_sub else R.string.album_pin_sub),
+                icon = Icons.Outlined.PushPin,
+                onClick = { onPin(!pinned) },
+            )
+            GroupRow(stringResource(R.string.album_hide), stringResource(R.string.album_hide_sub), icon = Icons.Outlined.VisibilityOff, onClick = onHide)
+            Spacer(Modifier.navigationBarsPadding().height(12.dp))
+        }
     }
 }
 
@@ -681,7 +688,7 @@ private fun AlbumCard(a: Album, pinned: Boolean, onLongClick: () -> Unit, onClic
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text(a.name.ifBlank { "—" }, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(a.name.ifBlank { "—" }, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         Text(a.count.toString(), style = CtrlType.Data, color = CtrlColors.Muted)
     }
 }

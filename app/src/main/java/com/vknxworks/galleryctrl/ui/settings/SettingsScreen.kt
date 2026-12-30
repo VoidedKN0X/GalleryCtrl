@@ -166,21 +166,23 @@ private fun HiddenFoldersRow(hidden: Set<Long>) {
             byId
         }
         CtrlBottomSheet(onDismissRequest = { open = false }) {
-            Text(stringResource(R.string.hidden_folders), style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-            if (hidden.isEmpty()) {
-                Text(stringResource(R.string.hidden_folders_empty), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.hidden_folders), style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                if (hidden.isEmpty()) {
+                    Text(stringResource(R.string.hidden_folders_empty), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
+                }
+                hidden.sortedBy { names[it]?.lowercase() ?: "\uFFFF" }.forEach { id ->
+                    val name = names[id]
+                    GroupRow(
+                        name?.ifBlank { "—" } ?: stringResource(R.string.hidden_folder_gone),
+                        stringResource(if (name != null) R.string.hidden_folder_show else R.string.hidden_folder_forget),
+                        icon = if (name != null) Icons.Outlined.Visibility else Icons.Outlined.FolderOff,
+                        onClick = { c.appScope.launch { c.settings.update { s -> s.copy(hiddenAlbums = s.hiddenAlbums - id) } } },
+                    )
+                }
+                Text(stringResource(R.string.hidden_folders_footer), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
+                Spacer(Modifier.navigationBarsPadding().height(12.dp))
             }
-            hidden.sortedBy { names[it]?.lowercase() ?: "\uFFFF" }.forEach { id ->
-                val name = names[id]
-                GroupRow(
-                    name?.ifBlank { "—" } ?: stringResource(R.string.hidden_folder_gone),
-                    stringResource(if (name != null) R.string.hidden_folder_show else R.string.hidden_folder_forget),
-                    icon = if (name != null) Icons.Outlined.Visibility else Icons.Outlined.FolderOff,
-                    onClick = { c.appScope.launch { c.settings.update { s -> s.copy(hiddenAlbums = s.hiddenAlbums - id) } } },
-                )
-            }
-            Text(stringResource(R.string.hidden_folders_footer), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
-            Spacer(Modifier.navigationBarsPadding().height(12.dp))
         }
     }
 }

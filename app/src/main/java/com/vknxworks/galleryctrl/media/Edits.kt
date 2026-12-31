@@ -90,8 +90,8 @@ object FolderNames {
 
     /** The new full file name: [base] plus the old file's extension (which can't be changed here). */
     fun withExtension(base: String, oldName: String): String? {
-        // A name that is longer already may stay that long.
-        val b = clean(base, maxOf(80, baseName(oldName).length)) ?: return null
+        // As long as the field takes; a name that is longer already may stay that long.
+        val b = clean(base, maxOf(120, baseName(oldName).length)) ?: return null
         val ext = oldName.substringAfterLast('.', "")
         return if (ext.isEmpty() || oldName.lastIndexOf('.') <= 0) b else "$b.$ext"
     }

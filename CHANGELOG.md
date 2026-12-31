@@ -11,7 +11,7 @@ CHECKED_LINE
 ### Fixed
 - **With the phone on its side, you can see what you type** when you search, make a folder, rename a photo or bring in a vault file. The title or the buttons make way for the field while the keyboard is open; the buttons follow the text and are reached by scrolling.
 - After opening a photo from Search, Back returns to what you searched for. The field was empty before.
-- A photo whose name is longer than 80 characters can be renamed without shortening it first.
+- A photo's name can have 120 characters when you rename it. Above 80, "Rename" stayed grey without a reason, also for a photo that already had such a name.
 
 ## v0.16.5 (2026-12-30)
 

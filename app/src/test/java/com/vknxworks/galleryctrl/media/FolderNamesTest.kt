@@ -30,10 +30,11 @@ class FolderNamesTest {
         assertEquals("beach.2024.mp4", FolderNames.withExtension("beach.2024", "VID.mp4"))
         assertEquals("beach", FolderNames.withExtension("beach", "noext"))
         assertNull(FolderNames.withExtension(" ", "a.jpg"))
-        // Longer than 80 is only for a name that was that long already.
-        assertNull(FolderNames.withExtension("b".repeat(81), "a.jpg"))
-        assertEquals("b".repeat(100) + ".jpg", FolderNames.withExtension("b".repeat(100), "a".repeat(100) + ".jpg"))
-        assertNull(FolderNames.withExtension("b".repeat(101), "a".repeat(100) + ".jpg"))
+        // Longer than 120 is only for a name that was that long already.
+        assertEquals("b".repeat(120) + ".jpg", FolderNames.withExtension("b".repeat(120), "a.jpg"))
+        assertNull(FolderNames.withExtension("b".repeat(121), "a.jpg"))
+        assertEquals("b".repeat(150) + ".jpg", FolderNames.withExtension("b".repeat(150), "a".repeat(150) + ".jpg"))
+        assertNull(FolderNames.withExtension("b".repeat(151), "a".repeat(150) + ".jpg"))
         assertEquals("IMG_0001", FolderNames.baseName("IMG_0001.jpg"))
         assertEquals(".nomedia", FolderNames.baseName(".nomedia"))
     }

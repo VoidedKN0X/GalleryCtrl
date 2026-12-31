@@ -6,10 +6,10 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.16.6 (2026-12-31)
 
-CHECKED_LINE
+Checked before this release was published, with made-up pictures, with builds shrunk like the released one that can't use the internet, and without a crash of GalleryCtrl. **On a Samsung Galaxy S9,** without access to the phone's photos: updated from 0.16.5 with the app lock on, where the PIN was kept; the app lock turned off and on again, each with a restart; the first page with the largest text upright and on its side, and with the normal text on its side. **On an Android emulator:** the fields for searching, renaming, a new folder and the password of a vault file, each with the keyboard open, in English upright and on its side, and in German with the largest text on its side; the text typed was in sight, except in the password field, whose page can't be photographed: there its place on the page was read. A photo opened from Search and Back, and a photo with a name of 110 characters renamed, in 0.16.5 and in this version. A photo copied to a new folder, the same byte for byte. Eight settings changed and still there after a restart; the settings saved to a file and read into an emptied GalleryCtrl. The question for a vault file and its answer, with a file that isn't one, in English and German with large text, and in German with the largest text on its side. **Not tried:** bringing in a real vault file, videos, and a real finger.
 
 ### Fixed
-- **With the phone on its side, you can see what you type** when you search, make a folder, rename a photo or bring in a vault file. The title or the buttons make way for the field while the keyboard is open; the buttons follow the text and are reached by scrolling.
+- **With the phone on its side there is more room for what you type** when you search, make a folder, rename a photo or bring in a vault file: the title makes way while the keyboard is open, so that with the largest text the field isn't half behind the keyboard any more. The buttons follow the text and are reached by scrolling.
 - After opening a photo from Search, Back returns to what you searched for. The field was empty before.
 - A photo's name can have 120 characters when you rename it. Above 80, "Rename" stayed grey without a reason, also for a photo that already had such a name.
 

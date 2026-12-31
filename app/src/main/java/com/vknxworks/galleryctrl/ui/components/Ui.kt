@@ -1,5 +1,10 @@
 package com.vknxworks.galleryctrl.ui.components
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.vknxworks.galleryctrl.ui.theme.glass
 
 import com.vknxworks.galleryctrl.ui.theme.PulseColors
@@ -455,3 +460,9 @@ fun NameDialog(title: String, initial: String, confirm: String = stringResource(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = CtrlColors.Text) } },
     )
 }
+
+/** The keyboard is open on a phone on its side: there is room for a title or for the field under it, not for both. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun keyboardOnItsSide(): Boolean =
+    WindowInsets.isImeVisible && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }

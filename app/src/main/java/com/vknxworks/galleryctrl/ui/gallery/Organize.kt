@@ -203,7 +203,7 @@ private fun TextDialog(title: String, initial: String, label: String, confirm: S
         text = {
             CtrlTextField(
                 value = text,
-                onValueChange = { text = it.take(120) },
+                onValueChange = { text = it.take(maxOf(120, initial.length)) },
                 label = { Text(label) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),

@@ -1,6 +1,8 @@
 package com.vknxworks.galleryctrl.ui.gallery
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.vknxworks.galleryctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.galleryctrl.ui.components.textLines
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
@@ -733,7 +735,8 @@ fun AlbumScreen(route: AlbumRoute) {
 fun SearchScreen() {
     val c = LocalContext.current.container
     val items = c.visible.collectAsStateWithLifecycle().value.items
-    var query by remember { mutableStateOf("") }
+    // Still there when you come back from a photo.
+    var query by rememberSaveable { mutableStateOf("") }
     /** The query [shown] was last worked out for; "No results" waits for it, so it doesn't flash while matching. */
     var searched by remember { mutableStateOf("") }
     val fmt = remember { DateTimeFormatter.ofPattern("d MMMM yyyy EEEE") }
@@ -751,7 +754,8 @@ fun SearchScreen() {
         searched = query
     }
     Column(Modifier.fillMaxSize()) {
-        ScreenTopBar(stringResource(R.string.search))
+        // Typing on a phone on its side: there is room for the title or for the field, not for both.
+        if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else ScreenTopBar(stringResource(R.string.search))
         CtrlTextField(
             query, { query = it },
             Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp),

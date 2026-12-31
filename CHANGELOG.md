@@ -4,6 +4,15 @@ What changed in each GalleryCtrl release. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.16.6 (2026-12-31)
+
+CHECKED_LINE
+
+### Fixed
+- **With the phone on its side, you can see what you type** when you search, make a folder, rename a photo or bring in a vault file. The title or the buttons make way for the field while the keyboard is open; the buttons follow the text and are reached by scrolling.
+- After opening a photo from Search, Back returns to what you searched for. The field was empty before.
+- A photo whose name is longer than 80 characters can be renamed without shortening it first.
+
 ## v0.16.5 (2026-12-30)
 
 Checked before this release was published, with test copies that can't use the internet and made-up pictures, and without a crash of GalleryCtrl. **On a Samsung Galaxy S9,** with copies shrunk like the released one and without access to the phone's photos: updated from 0.16.4 with the app lock on, where the PIN was kept; the app lock turned off and on again, each with a restart; the page that asks for access to photos at the largest text upright, and on its side at the largest and at the normal text. **On an Android emulator:** a picture put into the vault with 0.16.4 opened after the update and came back out of the vault byte for byte the same; and, with copies that measure every page, German and French at the largest text upright, German on its side at the largest and at the normal text, with the menus, lists and questions open. **Not tried:** a video, and a real finger.

@@ -17,6 +17,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 <img src=".github/assets/screenshots/2-viewer.png" width="200" alt="Viewer">
 <img src=".github/assets/screenshots/3-albums.png" width="200" alt="Albums">
 <img src=".github/assets/screenshots/4-on-this-day.png" width="200" alt="On this day">
+<img src=".github/assets/screenshots/5-photos-light.png" width="200" alt="Photos light">
 </p>
 
 ## Features
